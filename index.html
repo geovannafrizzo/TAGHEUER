@@ -51,9 +51,10 @@ h2 small{display:block;font:600 24px Inter,sans-serif;text-transform:none;color:
 .cover .sub{font-size:28px;color:#dfe5f5;margin-top:30px;max-width:780px}
 .watch{width:100%}
 /* tabela */
-.tw{flex:1;display:flex;margin-top:26px}table{width:100%;height:100%;border-collapse:collapse;font-size:25px}
+.tw{flex:1;display:flex;margin-top:20px}table{width:100%;height:100%;border-collapse:collapse;font-size:24px}
+.cost{margin-top:14px;font-size:19px;color:var(--mute)}.cost b{color:#fff}
 th{font:700 17px Unbounded,sans-serif;text-transform:uppercase;text-align:left;color:var(--mute);padding:0 16px 12px;border-bottom:2px solid var(--red)}
-td{padding:8px 16px;vertical-align:middle!important;border-bottom:1px solid var(--line);vertical-align:top;color:#e6ebf7}
+td{padding:6px 16px;vertical-align:middle!important;border-bottom:1px solid var(--line);vertical-align:top;color:#e6ebf7}
 td:first-child{font-weight:700;color:#fff;white-space:nowrap}
 .slog{display:flex;align-items:center;gap:24px;margin-top:24px;padding:20px 30px;border-radius:20px;background:linear-gradient(90deg,#e4152b33,transparent);border-left:8px solid var(--red)}
 .slog span{font-size:22px;color:var(--mute)}.slog b{font:800 34px Unbounded,sans-serif}
@@ -105,14 +106,14 @@ td:first-child{font-weight:700;color:#fff;white-space:nowrap}
 .st:not(:last-child)::after{content:"";position:absolute;right:-19px;top:46%;border-left:14px solid var(--red);border-top:10px solid transparent;border-bottom:10px solid transparent}
 .anal{border:1.5px dashed #6f97ff;border-radius:16px;padding:12px 22px;font-size:20px;color:#dfe5f5}
 .anal b{font-family:Unbounded,sans-serif;font-size:18px;text-transform:uppercase;color:#6f97ff;margin-right:10px}
-.gantt{display:grid;grid-template-columns:220px repeat(8,minmax(0,1fr));gap:10px 6px;font-size:21px;align-items:center}
+.gantt{display:grid;grid-template-columns:220px repeat(8,minmax(0,1fr));gap:7px 6px;font-size:21px;align-items:center}
 .gantt .h{color:var(--mute);text-align:center;font-size:18px}
 .gantt .l{color:#dfe5f5;font-weight:600}
-.gantt .b{height:30px;border-radius:6px;background:var(--blue)}
+.gantt .b{height:26px;border-radius:6px;background:var(--blue)}
 .gantt .b.r{background:var(--red)}
 .care{font-size:21px;color:var(--mute)}.care b{color:#fff}
 /* referências */
-.refs{columns:2;column-gap:56px;margin-top:22px;font-size:14.6px;line-height:1.42;color:#cfd7ee}
+.refs{columns:2;column-gap:56px;margin-top:18px;font-size:13.4px;line-height:1.38;color:#cfd7ee}
 .refs p{margin:0 0 9px;break-inside:avoid;overflow-wrap:anywhere}
 .refs b{color:#fff}
 /* UI */
@@ -225,25 +226,25 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <!-- 5 OBJETIVOS -->
 <section class="frame" id="f5" data-x="5300" data-y="2950" data-s="1" data-r="4">
   <h2><small>O que vamos medir</small>Objetivos e mensuração</h2>
-  <div class="prin"><span><b>Número de mercado só onde existe fonte.</b> Onde não existe, linha de base própria.</span></div>
+  <div class="prin"><span><b>Uma métrica orgânica e uma paga em cada etapa.</b> Os tetos de custo são o limite das faixas de mercado de 2026.</span></div>
   <div class="tw"><table>
-    <thead><tr><th>Objetivo</th><th>Indicador</th><th>Meta</th></tr></thead>
+    <thead><tr><th>Etapa</th><th>Métrica</th><th>Meta</th></tr></thead>
     <tbody>
-      <tr><td>Reconhecimento</td><td>Alcance e visualizações</td><td>Superar a média dos 90 dias anteriores</td></tr>
-      <tr><td>Engajamento</td><td>Taxa por post no Instagram</td><td>Acima de 0,55% (carrossel) e 0,52% (Reels)</td></tr>
-      <tr><td>Vídeos</td><td>Engajamento e % assistido</td><td>≥ 2,2% e retenção acima da média do canal</td></tr>
-      <tr><td>Tráfego</td><td>Visitas à página por origem (UTM)</td><td>Linha de base na 1ª semana</td></tr>
-      <tr><td>Conversão</td><td>Inscrições ÷ visitantes</td><td>Definida após 2 semanas de dados</td></tr>
-      <tr><td>Relacionamento</td><td>Clique e clique sobre abertura</td><td>Referência: 5,48% de clique sobre abertura</td></tr>
+      <tr><td>Alcance</td><td>Alcance, impressões, frequência · CPM</td><td>CPM até R$ 20 · alcance acima dos 90 dias anteriores</td></tr>
+      <tr><td>Vídeos</td><td>Visualizações, % assistido, engajamento · CPV</td><td>Engajamento ≥ 2,2% · CPV até R$ 0,30</td></tr>
+      <tr><td>Tráfego</td><td>CTR e CPC dos anúncios · sessões (GA)</td><td>CPC até R$ 2,50 · linha de base na 1ª semana</td></tr>
+      <tr><td>Conversão</td><td>Taxa de conversão · CPL</td><td>CPL até R$ 40 · taxa definida após 2 semanas</td></tr>
+      <tr><td>Relacionamento</td><td>CTR da newsletter</td><td>Acima de 5,48% de clique sobre abertura</td></tr>
       <tr><td>Posicionamento</td><td>Associação a “precisão, inovação e desempenho”</td><td>Pesquisa antes e depois, mesma amostra</td></tr>
     </tbody>
   </table></div>
-  <div class="src"><b>Fontes:</b> Socialinsider (2026) · Pixability, via eMarketer · vidIQ (2026) · GetResponse, América do Sul · Keller (1993).</div>
+  <div class="cost"><b>CPA e ROI</b> ficam de fora: a campanha é institucional e não vende direto. O resultado da mídia paga é o custo por inscrito (CPL).</div>
+  <div class="src"><b>Fontes:</b> Aula 8 (Métricas) · Trafius e V4 Company (2026) · Pixability, via eMarketer · GetResponse, América do Sul · Keller (1993).</div>
 </section>
 
 <!-- 6 SÉRIE -->
 <section class="frame" id="f6" data-x="3200" data-y="3250" data-s="1" data-r="-3">
-  <h2><small>Ação · 1 de 3</small>A série</h2>
+  <h2><small>Ação · 1 de 4</small>A série</h2>
   <div class="serie">
     <div class="eps">
       <p class="idea" style="margin:0 0 6px;font-size:30px">4 episódios de 1 a 3 minutos, no YouTube e em Reels. A marca está <em>dentro da história</em>.</p>
@@ -265,7 +266,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 
 <!-- 7 PEÇAS -->
 <section class="frame" id="f7" data-x="900" data-y="3650" data-s="1.15" data-r="0">
-  <h2 style="font-size:52px"><small>Ação · 2 de 3</small>As peças</h2>
+  <h2 style="font-size:52px"><small>Ação · 2 de 4</small>As peças</h2>
   <div class="pecas">
     <div class="phone" id="phone">
       <div class="scr">
@@ -626,7 +627,6 @@ document.getElementById('nf').addEventListener('submit',e=>{e.preventDefault();c
 "></iframe></div>
       </div>
       <div class="acts">
-        <a class="open nointer" href="https://geovannafrizzo.github.io/PEDROTRA/" target="_blank" rel="noopener">Abrir o site completo ↗</a>
         <span class="mini"><b>Stories:</b> enquetes “Quanto vale um segundo?” → Ep. 2 · <b>Newsletter:</b> episódio novo e “Você sabia?”</span>
       </div>
     </div>
@@ -634,9 +634,22 @@ document.getElementById('nf').addEventListener('submit',e=>{e.preventDefault();c
   <div class="src">Carrossel (Instagram, apoio ao Ep. 3) e página especial no site: peças da proposta, criadas pelo grupo. Mockup acadêmico, não é página oficial da TAG Heuer.</div>
 </section>
 
+<!-- 7b MÍDIA PAGA -->
+<section class="frame" id="f7b" data-x="-1100" data-y="4650" data-s="1" data-r="-3">
+  <h2><small>Ação · 3 de 4</small>Mídia paga</h2>
+  <p class="idea"><em>R$ 20 mil em 4 semanas</em> para levar a série a quem ainda não conhece a marca.</p>
+  <div class="row" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    <div class="card"><h3>YouTube · in-stream</h3><div><div class="stat b">R$ 8 mil</div><div class="lbl" style="margin-top:16px">Episódios como anúncio<br><i>CPV de R$ 0,10 a R$ 0,30 → 26 mil a 80 mil visualizações</i></div></div></div>
+    <div class="card"><h3>Reels e Stories</h3><div><div class="stat b">R$ 8 mil</div><div class="lbl" style="margin-top:16px">Teaser e carrossel para alcance<br><i>CPM de R$ 8 a R$ 20 → 400 mil a 1 milhão de impressões</i></div></div></div>
+    <div class="card"><h3>Anúncio da newsletter</h3><div><div class="stat r">R$ 4 mil</div><div class="lbl" style="margin-top:16px">Leva à página especial<br><i>CPL de R$ 5 a R$ 40 → 100 a 800 inscrições</i></div></div></div>
+  </div>
+  <div class="slog" style="margin-top:22px"><span>Remarketing</span><b style="font:600 26px Inter,sans-serif">quem viu metade de um episódio recebe o anúncio da newsletter</b></div>
+  <div class="src"><b>Fontes:</b> V4 Company (2026) · Trafius (2026), estimativas de mercado · Meio &amp; Mensagem: custos da Meta +12,15% em 2026.</div>
+</section>
+
 <!-- 8 JORNADA -->
 <section class="frame" id="f8" data-x="-1500" data-y="2500" data-s="1" data-r="3">
-  <h2><small>Ação · 3 de 3</small>Jornada de inbound</h2>
+  <h2><small>Ação · 4 de 4</small>Jornada de inbound</h2>
   <div class="jr"><div class="flow">
     <div class="st"><h4>Atração</h4><p>Série, Reels e carrossel<br><i>YouTube e Instagram · alcance, engajamento, retenção</i></p></div>
     <div class="st"><h4>Conversão</h4><p>Página especial e formulário<br><i>Site · visitas e inscrições</i></p></div>
@@ -691,15 +704,19 @@ const R=[
 "MÁQUINA DO ESPORTE. Fórmula 1 alcança 53 milhões de pessoas no retorno à Globo. Disponível em: maquinadoesporte.com.br. Acesso em: 29 nov. 2026.",
 "METRICOOL. <b>YouTube Study 2026</b>. Disponível em: metricool.com. Acesso em: 29 nov. 2026.",
 "PIXABILITY. Dados do 2º trim. de 2026, apud EMARKETER. Viewers engage most with 1- to 3-minute YouTube videos. Disponível em: emarketer.com. Acesso em: 29 nov. 2026.",
+"MEIO &amp; MENSAGEM. Alta no CPM do Meta força marcas a rever estratégia e redistribuir investimentos. 2026. Disponível em: meioemensagem.com.br. Acesso em: 29 nov. 2026.",
 "RD STATION. <b>Inbound Marketing: guia definitivo</b>. Disponível em: rdstation.com. Acesso em: 29 nov. 2026.",
 "SOCIALINSIDER. <b>Instagram organic benchmarks 2026</b>. Disponível em: socialinsider.io. Acesso em: 29 nov. 2026.",
 "TAG HEUER. <b>History</b>. Disponível em: tagheuer.com. Acesso em: 29 nov. 2026.",
 "TAG HEUER. <b>A history written in seconds</b>. TAG Heuer Magazine, 5 ago. 2025. Disponível em: magazine.tagheuer.com. Acesso em: 29 nov. 2026.",
+"TRAFIUS. <b>CPM médio no Facebook e Meta Ads Brasil 2026</b>. 18 abr. 2026. Disponível em: trafius.com.br. Acesso em: 29 nov. 2026.",
+"TRAFIUS. <b>Quanto custa anunciar no Facebook e Instagram</b>. 2026. Disponível em: trafius.com.br. Acesso em: 29 nov. 2026.",
+"V4 COMPANY. <b>Youtube Ads: tudo que você precisa saber</b>. 24 jun. 2026. Disponível em: v4company.com. Acesso em: 29 nov. 2026.",
 "VALENTE, Pedro. Menos hype: o que esperar do mercado de relógios em 2026. <b>Exame</b>, 25 jun. 2026. Disponível em: exame.com. Acesso em: 29 nov. 2026.",
 "vidIQ. <b>YouTube audience retention</b>. 29 jun. 2026. Disponível em: vidiq.com. Acesso em: 29 nov. 2026."];
 $('refs').innerHTML=R.map(r=>`<p>${r}</p>`).join('');
 /* cronograma */
-const G=[["Pré-produção",1,2,0],["Episódios",3,6,1],["Newsletter",4,8,0],["Análise",8,8,1]];
+const G=[["Pré-produção",1,2,0],["Episódios",3,6,1],["Mídia paga",3,6,0],["Newsletter",4,8,0],["Análise",8,8,1]];
 let g='<span></span>'+Array.from({length:8},(_,i)=>`<span class="h">S${i+1}</span>`).join('');
 G.forEach(([l,a,b,r])=>{g+=`<span class="l">${l}</span>`;for(let w=1;w<=8;w++)g+=w>=a&&w<=b?`<span class="b${r?' r':''}"></span>`:'<span></span>'});
 $('gantt').innerHTML=g;
@@ -734,12 +751,13 @@ const S=[
  {f:'f2',t:'Briefing',who:'Pessoa 1 · ~1 min 10 s',n:'Marca suíça fundada por Edouard Heuer em 1860, em Saint-Imier, hoje no grupo LVMH. Une relojoaria, engenharia, cronometragem esportiva e automobilismo. Valores: precisão, inovação, excelência, desempenho e tradição. Coleções: Carrera, Monaco, Aquaracer, Formula 1 e Connected. Slogan histórico: Don’t Crack Under Pressure.'},
  {f:'f3',t:'Contexto',who:'Pessoa 2 · ~1 min 40 s',n:'Exportações suíças: CHF 12,8 bi no 1º semestre de 2026, −0,7% em valor, mas volume +2,3%. Mais peças, valor médio menor: o desafio é sustentar o valor percebido. No Brasil, importações de US$ 103,7 mi (jan.–ago.), +41,9%; a Suíça tem 56,4%. Ressalva: são valores, não unidades. Usados de luxo: US$ 10,5 bi (+37,2%), onde a marca não controla a narrativa. A TAG Heuer triplicou as vendas no Brasil entre 2019 e 2022; tíquete médio perto de R$ 20 mil.'},
  {f:'f4',t:'Justificativa',who:'Pessoa 3 · ~1 min 40 s',n:'A marca tem uma história real nas pistas: 1/100 s em 1916, 1/1000 s em 1971, volta à F1 em 2025. Segundo a F1, 75,8 mi de brasileiros acompanham a categoria; 44% são mulheres e 41% têm menos de 35 anos. A temporada 2026 alcançou 52,8 mi (Ibope), contra 39,3 mi em 2025. Vídeos de 1 a 3 min têm 2,2% de engajamento, contra 0,3%. Sem inbound, o conteúdo seria peça isolada e sem medição.'},
- {f:'f5',t:'Objetivos e mensuração',who:'Pessoa 4 · ~1 min 40 s',n:'Princípio: número de mercado só onde existe fonte; onde não existe, linha de base própria. Benchmarks são gerais, não de luxo. Instagram: carrossel 0,55%, Reels 0,52% (Socialinsider). E-mail: priorizamos clique, porque a abertura é inflada pela proteção de privacidade da Apple. Posicionamento: pesquisa antes e depois (Keller, 1993). Ferramentas: YouTube Studio, Instagram Insights, Google Analytics com UTMs e plataforma de e-mail.'},
- {f:'f6',t:'Ação: a série',who:'Pessoa 5 · ~50 s',n:'Conceito: conectar precisão, dedicação e superação à trajetória da marca no automobilismo. Quatro episódios de 1 a 3 minutos. Se o teaser estiver pronto, clicar no quadro do vídeo para carregar o arquivo.'},
+ {f:'f5',t:'Objetivos e mensuração',who:'Pessoa 4 · ~1 min 40 s',n:'Uma métrica orgânica e uma paga em cada etapa do funil. Alcance: CPM até R$ 20. Vídeos: engajamento de 2,2% e CPV até R$ 0,30. Tráfego: CPC até R$ 2,50 e sessões no Google Analytics. Conversão: CPL até R$ 40. Newsletter: CTR acima de 5,48%. Posicionamento: pesquisa antes e depois (Keller). CPA e ROI ficam de fora porque a campanha não vende direto.'},
+ {f:'f6',t:'Ação: a série',who:'Pessoa 5 · ~45 s',n:'Conceito: conectar precisão, dedicação e superação à trajetória da marca no automobilismo. Quatro episódios de 1 a 3 minutos. Se o teaser estiver pronto, clicar no quadro do vídeo para carregar o arquivo.'},
  {f:'f7',t:'Ação: as peças',who:'Pessoa 5 · ~50 s (inclui os 2 zooms)',n:'Visão das peças: carrossel no Instagram, página especial no site, Stories e newsletter. Próximos cliques dão zoom no celular e no navegador.'},
  {el:'phone',t:'Carrossel no celular',who:'Pessoa 5',n:'Carrossel “A ciência da precisão”, apoio ao Ep. 3: 1916, 1963, 1971 e 2025. Passar os slides com as setas do próprio carrossel.'},
- {el:'browser',t:'Página especial',who:'Pessoa 5',n:'Página especial: episódios, linha do tempo, artigos, quiz e newsletter com consentimento LGPD. Dá para rolar dentro do navegador. Botão “Abrir o site completo” abre em nova aba.'},
- {f:'f8',t:'Jornada de inbound',who:'Pessoa 6 · ~1 min 10 s',n:'Atração (série, Reels, carrossel) → conversão (página e formulário) → relacionamento (newsletter) → encantamento (quiz e compartilhamento). “Vender” virou encantamento porque a campanha é institucional. Análise é transversal. Cronograma de 8 semanas. Cuidados: licenciamento de Senna e das imagens, LGPD.'},
+ {el:'browser',t:'Página especial',who:'Pessoa 5',n:'Página especial: episódios, linha do tempo, artigos, quiz e newsletter com consentimento LGPD. Dá para rolar dentro do navegador. '},
+ {f:'f7b',t:'Ação: mídia paga',who:'Pessoa 6 · ~40 s',n:'Verba de R$ 20 mil em 4 semanas, junto com os episódios. R$ 8 mil no YouTube (CPV de R$ 0,10 a 0,30, 26 a 80 mil visualizações), R$ 8 mil em Reels e Stories (CPM de R$ 8 a 20, 400 mil a 1 milhão de impressões) e R$ 4 mil no anúncio da newsletter (CPL de R$ 5 a 40, 100 a 800 inscrições). Remarketing: quem viu metade de um episódio recebe o anúncio da newsletter. Custos são estimativas de mercado; a Meta ficou 12,15% mais cara em 2026.'},
+ {f:'f8',t:'Jornada de inbound',who:'Pessoa 6 · ~1 min',n:'Atração (série, Reels, carrossel) → conversão (página e formulário) → relacionamento (newsletter) → encantamento (quiz e compartilhamento). “Vender” virou encantamento porque a campanha é institucional. Análise é transversal. Cronograma de 8 semanas. Cuidados: licenciamento de Senna e das imagens, LGPD.'},
  {f:'f9',t:'Referências',who:'Pessoa 6 · ~20 s',n:'Fechamento: a proposta usa a história mais forte da marca, o tempo e a F1, como conteúdo útil, e mede cada etapa. Resultado esperado: mais reconhecimento e um público que conheça a marca antes de comprá-la.'},
  {ov:1,t:'Visão geral',who:'Encerramento',n:'Visão geral da pista. Agradecer e abrir para perguntas.'}];
 let VW=innerWidth,VH=innerHeight;
