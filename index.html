@@ -28,17 +28,18 @@ h2 small{display:block;font:600 24px Inter,sans-serif;text-transform:none;color:
 .idea em{font-style:normal;color:var(--red)}
 .src{position:absolute;left:96px;right:96px;bottom:26px;border-top:1px solid var(--line);padding-top:12px;font-size:17px;color:#8f9bc0}
 .src b{color:#c9d1ea;font-weight:600}
-.row{display:grid;gap:26px;margin-top:auto}
-.card{background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:22px;padding:28px 30px}
-.card h3{font:700 22px Unbounded,sans-serif;text-transform:uppercase;margin:0 0 14px;color:#fff}
-.card p{margin:0;font-size:24px;line-height:1.38;color:#dfe5f5}
+.row{display:grid;gap:26px;margin-top:40px;flex:1;align-items:stretch}
+.card{background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:22px;padding:30px 32px;display:flex;flex-direction:column;gap:16px}
+.card>:last-child{margin-top:auto}.card>h3:only-child{margin:0}
+.card h3{font:700 24px Unbounded,sans-serif;text-transform:uppercase;margin:0;color:#fff}
+.card p{margin:0;font-size:27px;line-height:1.38;color:#dfe5f5}
 .stat{font:800 56px/1 Unbounded,sans-serif;white-space:nowrap}
-.ctx .card{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;padding:22px 30px}.ctx .stat{font-size:50px}.ctx .lbl{margin:0}
+.ctx .card{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;padding:22px 30px}.ctx .card>:last-child{margin-top:0}.ctx .stat{font-size:50px}.ctx .lbl{margin:0}
 .stat.r{color:var(--red)}.stat.b{color:#6f97ff}
-.lbl{font-size:22px;color:#dfe5f5;margin-top:12px;line-height:1.35}
+.lbl{font-size:24px;color:#dfe5f5;line-height:1.38}
 .lbl i{font-style:normal;color:var(--mute)}
-.chips{display:flex;flex-wrap:wrap;gap:10px}
-.chip{border:1.5px solid #ffffff38;border-radius:999px;padding:6px 16px;font-size:21px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:12px}
+.chip{border:1.5px solid #ffffff38;border-radius:999px;padding:9px 20px;font-size:25px;font-weight:600}
 .chip.r{border-color:var(--red);color:#fff;background:#e4152b22}
 .check{height:22px;background:repeating-conic-gradient(var(--blue) 0 25%,var(--navy) 0 50%) 0 0/22px 22px;border-radius:4px}
 /* capa */
@@ -50,10 +51,12 @@ h2 small{display:block;font:600 24px Inter,sans-serif;text-transform:none;color:
 .cover .sub{font-size:28px;color:#dfe5f5;margin-top:30px;max-width:780px}
 .watch{width:100%}
 /* tabela */
-table{width:100%;border-collapse:collapse;margin-top:30px;font-size:23px}
+.tw{flex:1;display:flex;margin-top:26px}table{width:100%;height:100%;border-collapse:collapse;font-size:25px}
 th{font:700 17px Unbounded,sans-serif;text-transform:uppercase;text-align:left;color:var(--mute);padding:0 16px 12px;border-bottom:2px solid var(--red)}
-td{padding:13px 16px;border-bottom:1px solid var(--line);vertical-align:top;color:#e6ebf7}
+td{padding:8px 16px;vertical-align:middle!important;border-bottom:1px solid var(--line);vertical-align:top;color:#e6ebf7}
 td:first-child{font-weight:700;color:#fff;white-space:nowrap}
+.slog{display:flex;align-items:center;gap:24px;margin-top:24px;padding:20px 30px;border-radius:20px;background:linear-gradient(90deg,#e4152b33,transparent);border-left:8px solid var(--red)}
+.slog span{font-size:22px;color:var(--mute)}.slog b{font:800 34px Unbounded,sans-serif}
 .prin{display:flex;gap:18px;align-items:center;margin-top:20px;font-size:25px;color:#dfe5f5}
 .prin b{color:#fff}
 .prin::before{content:"";width:10px;align-self:stretch;background:var(--red);border-radius:4px;flex:none}
@@ -93,20 +96,21 @@ td:first-child{font-weight:700;color:#fff;white-space:nowrap}
 .mini{font-size:19px;color:#cfd7ee}
 .mini b{color:#fff}
 /* jornada */
-.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin-top:34px;position:relative}
+.jr{flex:1;display:flex;flex-direction:column;justify-content:space-between;margin-top:30px}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;position:relative}
 .st{background:rgba(255,255,255,.05);border:1px solid var(--line);border-top:6px solid var(--blue);border-radius:18px;padding:22px 24px;position:relative}
 .st:nth-child(4){border-top-color:var(--red)}
-.st h4{margin:0 0 10px;font:800 24px Unbounded,sans-serif;text-transform:uppercase}
-.st p{margin:0;font-size:19px;line-height:1.4;color:#dfe5f5}.st p i{font-style:normal;color:var(--mute)}
+.st h4{margin:0 0 12px;font:800 25px Unbounded,sans-serif;text-transform:uppercase}
+.st p{margin:0;font-size:22px;line-height:1.4;color:#dfe5f5}.st p i{font-style:normal;color:var(--mute)}
 .st:not(:last-child)::after{content:"";position:absolute;right:-19px;top:46%;border-left:14px solid var(--red);border-top:10px solid transparent;border-bottom:10px solid transparent}
-.anal{margin-top:18px;border:1.5px dashed #6f97ff;border-radius:16px;padding:12px 22px;font-size:20px;color:#dfe5f5}
+.anal{border:1.5px dashed #6f97ff;border-radius:16px;padding:12px 22px;font-size:20px;color:#dfe5f5}
 .anal b{font-family:Unbounded,sans-serif;font-size:18px;text-transform:uppercase;color:#6f97ff;margin-right:10px}
-.gantt{display:grid;grid-template-columns:200px repeat(8,minmax(0,1fr));gap:6px 6px;margin-top:24px;font-size:17px;align-items:center}
-.gantt .h{color:var(--mute);text-align:center;font-size:15px}
+.gantt{display:grid;grid-template-columns:220px repeat(8,minmax(0,1fr));gap:10px 6px;font-size:21px;align-items:center}
+.gantt .h{color:var(--mute);text-align:center;font-size:18px}
 .gantt .l{color:#dfe5f5;font-weight:600}
-.gantt .b{height:24px;border-radius:6px;background:var(--blue)}
+.gantt .b{height:30px;border-radius:6px;background:var(--blue)}
 .gantt .b.r{background:var(--red)}
-.care{margin-top:16px;font-size:18px;color:var(--mute)}.care b{color:#fff}
+.care{font-size:21px;color:var(--mute)}.care b{color:#fff}
 /* referências */
 .refs{columns:2;column-gap:56px;margin-top:22px;font-size:14.6px;line-height:1.42;color:#cfd7ee}
 .refs p{margin:0 0 9px;break-inside:avoid;overflow-wrap:anywhere}
@@ -185,11 +189,11 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <h2><small>Quem é o cliente</small>Briefing</h2>
   <p class="idea">Relojoaria suíça desde 1860, com <em>o tempo das pistas</em> na sua história.</p>
   <div class="row" style="grid-template-columns:1fr 1.15fr 1.15fr">
-    <div class="card"><h3>Origem</h3><p>Fundada por Edouard Heuer em Saint-Imier, na Suíça. Hoje faz parte do grupo LVMH.</p></div>
+    <div class="card"><h3>Origem</h3><div><div class="stat r" style="font-size:72px">1860</div><p style="margin-top:14px">Fundada por Edouard Heuer em Saint-Imier, na Suíça. Hoje faz parte do grupo LVMH.</p></div></div>
     <div class="card"><h3>Valores</h3><div class="chips"><span class="chip r">Precisão</span><span class="chip">Inovação</span><span class="chip">Excelência</span><span class="chip">Desempenho</span><span class="chip">Tradição</span></div></div>
     <div class="card"><h3>Coleções</h3><div class="chips"><span class="chip">Carrera</span><span class="chip">Monaco</span><span class="chip">Aquaracer</span><span class="chip">Formula 1</span><span class="chip">Connected</span></div></div>
   </div>
-  <div class="prin" style="margin-top:26px">Slogan histórico:&nbsp;<b>Don't Crack Under Pressure</b></div>
+  <div class="slog"><span>Slogan histórico</span><b>Don't Crack Under Pressure</b></div>
   <div class="src"><b>Fonte:</b> TAG Heuer, History.</div>
 </section>
 
@@ -211,8 +215,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <h2><small>Por que esta proposta</small>Justificativa</h2>
   <p class="idea">Um público <em>grande, jovem e em crescimento</em> acompanha a F1, mas pode não conhecer a história da marca.</p>
   <div class="row" style="grid-template-columns:1.25fr 1fr 1fr">
-    <div class="card"><h3>Público da F1</h3><div class="stat r">52,8 mi</div><div class="lbl">de pessoas alcançadas no Brasil na temporada 2026 (fev. a jul.), contra 39,3 mi em 2025<br><i>44% mulheres · 41% com menos de 35 anos</i></div></div>
-    <div class="card"><h3>Branded content</h3><div class="stat b">2,2%</div><div class="lbl">de engajamento em vídeos de marca de 1 a 3 min no YouTube, contra 0,3% nos de 3 a 20 min</div></div>
+    <div class="card"><h3>Público da F1</h3><div><div class="stat r">52,8 mi</div><div class="lbl" style="margin-top:16px">de pessoas alcançadas no Brasil na temporada 2026 (fev. a jul.), contra 39,3 mi em 2025<br><i>44% mulheres · 41% com menos de 35 anos</i></div></div></div>
+    <div class="card"><h3>Branded content</h3><div><div class="stat b">2,2%</div><div class="lbl" style="margin-top:16px">de engajamento em vídeos de marca de 1 a 3 min no YouTube, contra 0,3% nos de 3 a 20 min</div></div></div>
     <div class="card"><h3>Inbound</h3><p>O conteúdo atrai, o inbound organiza o caminho: episódio, site, newsletter. Assim dá para medir o que vem depois.</p></div>
   </div>
   <div class="src"><b>Fontes:</b> segundo a F1, noticiado pela imprensa · Ibope, via Máquina do Esporte · Pixability (2º tri. 2026), via eMarketer.</div>
@@ -222,7 +226,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <section class="frame" id="f5" data-x="5300" data-y="2950" data-s="1" data-r="4">
   <h2><small>O que vamos medir</small>Objetivos e mensuração</h2>
   <div class="prin"><span><b>Número de mercado só onde existe fonte.</b> Onde não existe, linha de base própria.</span></div>
-  <table>
+  <div class="tw"><table>
     <thead><tr><th>Objetivo</th><th>Indicador</th><th>Meta</th></tr></thead>
     <tbody>
       <tr><td>Reconhecimento</td><td>Alcance e visualizações</td><td>Superar a média dos 90 dias anteriores</td></tr>
@@ -233,7 +237,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
       <tr><td>Relacionamento</td><td>Clique e clique sobre abertura</td><td>Referência: 5,48% de clique sobre abertura</td></tr>
       <tr><td>Posicionamento</td><td>Associação a “precisão, inovação e desempenho”</td><td>Pesquisa antes e depois, mesma amostra</td></tr>
     </tbody>
-  </table>
+  </table></div>
   <div class="src"><b>Fontes:</b> Socialinsider (2026) · Pixability, via eMarketer · vidIQ (2026) · GetResponse, América do Sul · Keller (1993).</div>
 </section>
 
@@ -633,7 +637,7 @@ document.getElementById('nf').addEventListener('submit',e=>{e.preventDefault();c
 <!-- 8 JORNADA -->
 <section class="frame" id="f8" data-x="-1500" data-y="2500" data-s="1" data-r="3">
   <h2><small>Ação · 3 de 3</small>Jornada de inbound</h2>
-  <div class="flow">
+  <div class="jr"><div class="flow">
     <div class="st"><h4>Atração</h4><p>Série, Reels e carrossel<br><i>YouTube e Instagram · alcance, engajamento, retenção</i></p></div>
     <div class="st"><h4>Conversão</h4><p>Página especial e formulário<br><i>Site · visitas e inscrições</i></p></div>
     <div class="st"><h4>Relacionamento</h4><p>Newsletter semanal<br><i>E-mail · cliques</i></p></div>
@@ -641,7 +645,7 @@ document.getElementById('nf').addEventListener('submit',e=>{e.preventDefault();c
   </div>
   <div class="anal"><b>Análise</b> transversal a todas as etapas: acompanhamento semanal, relatório final e pesquisa antes e depois.</div>
   <div class="gantt" id="gantt"></div>
-  <div class="care"><b>Cuidados:</b> licenciar nome e imagem de Senna e as imagens de arquivo · consentimento explícito na newsletter (LGPD, Lei 13.709/2018).</div>
+  <div class="care"><b>Cuidados:</b> licenciar nome e imagem de Senna e as imagens de arquivo · consentimento explícito na newsletter (LGPD, Lei 13.709/2018).</div></div>
   <div class="src"><b>Fonte:</b> RD Station, Inbound Marketing: guia definitivo (etapas adaptadas). Cronograma: proposta de trabalho do grupo.</div>
 </section>
 
@@ -723,7 +727,7 @@ trk.setAttribute('viewBox',`${minx} ${miny} ${maxx-minx} ${maxy-miny}`);
 const n=pts.length;let d=`M${pts[0][0]} ${pts[0][1]}`;
 for(let i=0;i<n;i++){const p0=pts[(i-1+n)%n],p1=pts[i],p2=pts[(i+1)%n],p3=pts[(i+2)%n];
  d+=` C${p1[0]+(p2[0]-p0[0])/6} ${p1[1]+(p2[1]-p0[1])/6} ${p2[0]-(p3[0]-p1[0])/6} ${p2[1]-(p3[1]-p1[1])/6} ${p2[0]} ${p2[1]}`;}
-trk.innerHTML=`<path d="${d}" fill="none" stroke="#0E1A45" stroke-width="150" stroke-linejoin="round" opacity=".85"/><path d="${d}" fill="none" stroke="#2F63E0" stroke-width="4" opacity=".55" stroke-dasharray="1 0"/><path d="${d}" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="40 50" opacity=".35"/>`;
+trk.innerHTML=`<path d="${d}" fill="none" stroke="#0E1A45" stroke-width="150" stroke-linejoin="round" opacity=".85"/><path d="${d}" fill="none" stroke="#2F63E0" stroke-width="5" opacity=".6"/>`;
 /* paradas */
 const S=[
  {f:'f1',t:'Capa',who:'Pessoa 1 · ~20 s',n:'Apresentar o grupo e o tema. “O tempo de quem desafia limites” é uma proposta de branded content integrada a inbound marketing para a TAG Heuer.'},
@@ -755,18 +759,18 @@ function camAt(t){if(!path)return cam;const f=Math.min(1,Math.max(0,t))*(path.le
  return{x:A.x+(B.x-A.x)*e,y:A.y+(B.y-A.y)*e,r:A.r+(B.r-A.r)*e,k:Math.exp(Math.log(A.k)+(Math.log(B.k)-Math.log(A.k))*e)}}
 function go(i,instant){i=Math.max(0,Math.min(S.length-1,i));
  if(anim){cam=camAt((performance.now()-pStart)/pDur);anim.cancel();anim=null;apply(cam)}
- const from={...cam},to=cams[i];cur=i;ui();loadFrames(i);
- if(instant||reduce){cam={...to};apply(cam);arrived();return}
+ const fromI=cur,from={...cam},to=cams[i];cur=i;ui();loadFrames(i);
+ if(instant||reduce){cam={...to};apply(cam);unfocus();arrived();return}
  const dist=Math.hypot(to.x-from.x,to.y-from.y),la=Math.log(from.k),lb=Math.log(to.k);
- const lm=Math.min(la,lb,Math.log(Math.min(VW,VH)/(dist+1800))),lc=2*lm-(la+lb)/2;
+ const lm=Math.max(Math.min(la,lb)-Math.log(2.5),Math.min(la,lb,Math.log(Math.min(VW,VH)/(dist+1800)))),lc=2*lm-(la+lb)/2;
  const N=30;path=[];
  for(let n=0;n<=N;n++){const t=n/N,e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
   const lk=(1-e)*(1-e)*la+2*e*(1-e)*lc+e*e*lb;
   path.push({x:from.x+(to.x-from.x)*e,y:from.y+(to.y-from.y)*e,r:from.r+(to.r-from.r)*e,k:Math.exp(Math.min(lk,Math.max(la,lb)))})}
  pDur=Math.min(1400,800+dist*.1);pStart=performance.now();cam={...to};
- anim=world.animate(path.map(c=>({transform:tf(c)})),{duration:pDur,easing:'linear'});
+ focus(fromI,i);anim=world.animate(path.map(c=>({transform:tf(c)})),{duration:pDur,easing:'linear'});
  apply(to);
- anim.onfinish=()=>{anim=null;arrived()}}
+ anim.onfinish=()=>{anim=null;unfocus();arrived()}}
 /* céu */
 const ctx=sky.getContext('2d');let stars=[];
 function seed(){const dpr=devicePixelRatio||1;sky.width=VW*dpr;sky.height=VH*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -777,6 +781,10 @@ function buildTile(){tile=document.createElement('canvas');tile.width=VW;tile.he
  for(const s of stars){t.globalAlpha=s.a;t.beginPath();t.arc(s.x*VW,s.y*VH,s.r,0,7);t.fill()}}
 function drawSky(){ctx.fillStyle=skyGrad;ctx.fillRect(0,0,VW,VH);ctx.drawImage(tile,0,0)}
 let skyGrad;
+const frameOf=s=>s.ov?null:(s.f?$(s.f):$(s.el).closest('.frame'));
+function focus(a,b){if(S[a].ov||S[b].ov)return;const keep=[frameOf(S[a]),frameOf(S[b])];
+ frames.forEach(f=>{f.style.visibility=keep.includes(f)?'':'hidden'})}
+function unfocus(){frames.forEach(f=>f.style.visibility='')}
 function arrived(){if(cur===0)startTick()}
 function loadFrames(i){const near=S.slice(Math.max(0,i-1),i+2).some(s=>s.f==='f7'||s.el);
  if(near)document.querySelectorAll('iframe[data-src]').forEach(f=>{f.srcdoc=f.dataset.src;f.removeAttribute('data-src')})}
