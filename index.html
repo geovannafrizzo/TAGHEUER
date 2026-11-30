@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O tempo de quem desafia limites</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Unbounded:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: apresentação acadêmica com pegada de comercial de relógio: sóbria, precisa, uma ideia por quadro
+   IDEA: a apresentação é uma volta de corrida: a câmera percorre uma pista sob o céu estrelado e para em cada quadro
+   PICTURE: tela infinita com pista, cronógrafo na capa, celular com carrossel e navegador com o site
+   COLOUR/TYPE: azul-marinho #050A1F, azul #2F63E0, vermelho #E4152B, branco; Unbounded (títulos) + Inter (texto)
+   LAYOUT: quadros 1600×900 espalhados no canvas, zoom e deslize entre eles, rodapé de fontes em cada quadro */
+:root{--navy:#050A1F;--navy2:#0B1533;--blue:#2F63E0;--red:#E4152B;--mute:#AEB8D6;--line:rgba(255,255,255,.13);color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--navy);color:#fff;font:16px/1.5 Inter,system-ui,sans-serif}
+#sky{position:fixed;inset:0;width:100%;height:100%}
+#stage{position:fixed;inset:0;overflow:hidden;touch-action:pan-y;cursor:pointer}
+#world{position:absolute;left:0;top:0;transform-origin:0 0}
+#track{position:absolute;overflow:visible;pointer-events:none}
+.frame{position:absolute;width:1600px;height:900px;padding:76px 96px 90px;border-radius:30px;background:linear-gradient(160deg,rgba(14,26,66,.92),rgba(5,10,31,.94));border:1px solid var(--line);transform-origin:50% 50%;display:flex;flex-direction:column;contain:layout paint}
+.frame.bare{background:none;border:0;box-shadow:none}
+h2{font:800 68px/1.04 Unbounded,sans-serif;text-transform:uppercase;margin:0}
+h2 small{display:block;font:600 24px Inter,sans-serif;text-transform:none;color:var(--red);margin-bottom:14px}
+.idea{font:600 36px/1.25 Inter,sans-serif;margin:22px 0 0;max-width:1250px;text-wrap:balance}
+.idea em{font-style:normal;color:var(--red)}
+.src{position:absolute;left:96px;right:96px;bottom:26px;border-top:1px solid var(--line);padding-top:12px;font-size:17px;color:#8f9bc0}
+.src b{color:#c9d1ea;font-weight:600}
+.row{display:grid;gap:26px;margin-top:40px;flex:1;align-items:stretch}
+.card{background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:22px;padding:30px 32px;display:flex;flex-direction:column;gap:16px}
+.card>:last-child{margin-top:auto}.card>h3:only-child{margin:0}
+.card h3{font:700 24px Unbounded,sans-serif;text-transform:uppercase;margin:0;color:#fff}
+.card p{margin:0;font-size:27px;line-height:1.38;color:#dfe5f5}
+.stat{font:800 56px/1 Unbounded,sans-serif;white-space:nowrap}
+.ctx .card{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;padding:22px 30px}.ctx .card>:last-child{margin-top:0}.ctx .stat{font-size:50px}.ctx .lbl{margin:0}
+.stat.r{color:var(--red)}.stat.b{color:#6f97ff}
+.lbl{font-size:24px;color:#dfe5f5;line-height:1.38}
+.lbl i{font-style:normal;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:12px}
+.chip{border:1.5px solid #ffffff38;border-radius:999px;padding:9px 20px;font-size:25px;font-weight:600}
+.chip.r{border-color:var(--red);color:#fff;background:#e4152b22}
+.check{height:22px;background:repeating-conic-gradient(var(--blue) 0 25%,var(--navy) 0 50%) 0 0/22px 22px;border-radius:4px}
+/* capa */
+.cover{display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:40px;flex:1}
+.cover h1{font:800 112px/0.98 Unbounded,sans-serif;text-transform:uppercase;margin:0}
+.cover h1 span{color:var(--red)}
+.cover .k{font:600 26px Inter,sans-serif;color:var(--mute);margin-bottom:26px}
+.cover .k b{font-family:Unbounded,sans-serif;color:#fff;letter-spacing:.05em}.cover .k b i{font-style:normal;color:var(--red)}
+.cover .sub{font-size:28px;color:#dfe5f5;margin-top:30px;max-width:780px}
+.watch{width:100%}
+/* tabela */
+.tw{flex:1;display:flex;margin-top:20px}table{width:100%;height:100%;border-collapse:collapse;font-size:24px}
+.cost{margin-top:14px;font-size:19px;color:var(--mute)}.cost b{color:#fff}
+th{font:700 17px Unbounded,sans-serif;text-transform:uppercase;text-align:left;color:var(--mute);padding:0 16px 12px;border-bottom:2px solid var(--red)}
+td{padding:6px 16px;vertical-align:middle!important;border-bottom:1px solid var(--line);vertical-align:top;color:#e6ebf7}
+td:first-child{font-weight:700;color:#fff;white-space:nowrap}
+.slog{display:flex;align-items:center;gap:24px;margin-top:24px;padding:20px 30px;border-radius:20px;background:linear-gradient(90deg,#e4152b33,transparent);border-left:8px solid var(--red)}
+.slog span{font-size:22px;color:var(--mute)}.slog b{font:800 34px Unbounded,sans-serif}
+.prin{display:flex;gap:18px;align-items:center;margin-top:20px;font-size:25px;color:#dfe5f5}
+.prin b{color:#fff}
+.prin::before{content:"";width:10px;align-self:stretch;background:var(--red);border-radius:4px;flex:none}
+/* série */
+.serie{display:grid;grid-template-columns:1fr 330px;gap:56px;margin-top:30px;flex:1}
+.eps{display:grid;gap:16px;align-content:start}
+.ep{display:grid;grid-template-columns:86px 1fr;gap:20px;align-items:center;background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:20px;padding:16px 22px}
+.ep .n{font:800 50px/1 Unbounded,sans-serif;color:#6f97ff}
+.ep h4{margin:0;font:700 23px Unbounded,sans-serif;text-transform:uppercase}
+.ep p{margin:4px 0 0;font-size:20px;color:#cfd7ee;line-height:1.35}
+.vid{position:relative;aspect-ratio:9/16;border-radius:28px;overflow:hidden;padding:0!important;background:radial-gradient(ellipse at 50% 35%,#1a2c6a,#050A1F 70%);border:2px solid #ffffff2a;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px;gap:18px;cursor:pointer}
+.vid .pl{width:96px;height:96px;border-radius:50%;background:var(--red);display:grid;place-items:center}
+.vid .pl::after{content:"";border-left:30px solid #fff;border-top:19px solid transparent;border-bottom:19px solid transparent;margin-left:8px}
+.vid b{font:800 22px/1.2 Unbounded,sans-serif;text-transform:uppercase}
+.vid span{font-size:16px;color:var(--mute)}
+.vid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;cursor:auto}
+.vid input{display:none}
+.tagp{display:inline-block;font-size:16px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+/* peças */
+.pecas{display:grid;grid-template-columns:330px 1fr;gap:56px;margin-top:22px;flex:1;align-items:start}
+.phone{width:330px;height:590px;border-radius:46px;background:#0a0d18;border:3px solid #39415a;padding:16px;box-shadow:inset 0 0 0 6px #000;position:relative}
+.phone .scr{width:100%;height:100%;border-radius:32px;overflow:hidden;background:#000;display:flex;flex-direction:column}
+.ig{display:flex;align-items:center;gap:10px;padding:24px 14px 8px;font-size:14px;font-weight:600}
+.ig i{width:30px;height:30px;border-radius:50%;background:conic-gradient(var(--red),var(--blue),var(--red));display:block}
+.ig em{font-style:normal;color:#8f9bc0;font-weight:500;margin-left:auto;font-size:13px}
+.phone iframe{width:100%;height:396px;flex:none;border:0;display:block;background:var(--navy)}
+.igcap{padding:2px 14px;font-size:12.5px;line-height:1.45;color:#d6dcee}
+.igcap b{color:#fff}
+.br{width:100%;border-radius:18px;overflow:hidden;border:2px solid #39415a;background:#0a0d18}
+.br .url{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#141a2e;font-size:16px;color:#c9d1ea}
+.br .url i{width:12px;height:12px;border-radius:50%;background:#ffffff33;display:block}
+.br .url span{flex:1;background:#0a0d18;border-radius:999px;padding:5px 16px;margin-left:10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.br .vp{width:100%;height:470px;overflow:hidden;position:relative}
+.br iframe{width:1440px;height:672px;border:0;transform:scale(.7);transform-origin:0 0;position:absolute;left:0;top:0;background:var(--navy)}
+.acts{display:flex;gap:16px;align-items:center;margin-top:18px;flex-wrap:wrap}
+.open{display:inline-flex;align-items:center;gap:10px;background:var(--red);color:#fff;text-decoration:none;border-radius:999px;padding:12px 26px;font:700 19px Inter,sans-serif}
+.mini{font-size:19px;color:#cfd7ee}
+.mini b{color:#fff}
+/* jornada */
+.jr{flex:1;display:flex;flex-direction:column;justify-content:space-between;margin-top:30px}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;position:relative}
+.st{background:rgba(255,255,255,.05);border:1px solid var(--line);border-top:6px solid var(--blue);border-radius:18px;padding:22px 24px;position:relative}
+.st:nth-child(4){border-top-color:var(--red)}
+.st h4{margin:0 0 12px;font:800 25px Unbounded,sans-serif;text-transform:uppercase}
+.st p{margin:0;font-size:22px;line-height:1.4;color:#dfe5f5}.st p i{font-style:normal;color:var(--mute)}
+.st:not(:last-child)::after{content:"";position:absolute;right:-19px;top:46%;border-left:14px solid var(--red);border-top:10px solid transparent;border-bottom:10px solid transparent}
+.anal{border:1.5px dashed #6f97ff;border-radius:16px;padding:12px 22px;font-size:20px;color:#dfe5f5}
+.anal b{font-family:Unbounded,sans-serif;font-size:18px;text-transform:uppercase;color:#6f97ff;margin-right:10px}
+.gantt{display:grid;grid-template-columns:220px repeat(8,minmax(0,1fr));gap:7px 6px;font-size:21px;align-items:center}
+.gantt .h{color:var(--mute);text-align:center;font-size:18px}
+.gantt .l{color:#dfe5f5;font-weight:600}
+.gantt .b{height:26px;border-radius:6px;background:var(--blue)}
+.gantt .b.r{background:var(--red)}
+.care{font-size:21px;color:var(--mute)}.care b{color:#fff}
+/* referências */
+.refs{columns:2;column-gap:56px;margin-top:18px;font-size:13.4px;line-height:1.38;color:#cfd7ee}
+.refs p{margin:0 0 9px;break-inside:avoid;overflow-wrap:anywhere}
+.refs b{color:#fff}
+/* UI */
+#prog{position:fixed;left:0;top:0;height:5px;background:var(--red);width:0;transition:width .6s;z-index:5}
+#ui{position:fixed;right:16px;bottom:16px;display:flex;gap:8px;z-index:6}
+#ui button,#pp button{width:46px;height:46px;border-radius:50%;border:1.5px solid #ffffff33;background:rgba(5,10,31,.9);color:#fff;font:700 17px Inter,sans-serif;cursor:pointer}
+#ui button:hover{border-color:#fff}
+button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#count{position:fixed;left:16px;bottom:22px;font:600 14px Inter,sans-serif;color:#cfd7ee;z-index:6;background:rgba(5,10,31,.7);padding:6px 12px;border-radius:999px}
+#pp{position:fixed;left:0;right:0;bottom:0;z-index:7;background:rgba(3,6,20,.95);border-top:2px solid var(--red);padding:16px 20px 18px;display:none;grid-template-columns:200px 1fr 220px;gap:24px}
+#pp.on{display:grid}
+#tm{font:800 44px/1 Unbounded,sans-serif;font-variant-numeric:tabular-nums}
+#tm.late{color:var(--red)}
+#pp .who{color:var(--red);font-weight:700;font-size:14px;margin-bottom:4px}
+#pp .nt{font-size:17px;line-height:1.5;max-height:9em;overflow:auto;color:#e6ebf7}
+#pp .nx{font-size:14px;color:var(--mute)}#pp .nx b{display:block;color:#fff;font-size:16px;margin-top:4px}
+#pp .tb{display:flex;gap:8px;margin-top:10px}
+#pp .tb button{width:auto;border-radius:999px;padding:0 14px;height:38px;font-size:14px}
+#hint{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:6;font-size:13px;color:#cfd7ee;background:rgba(5,10,31,.75);padding:7px 14px;border-radius:999px;transition:opacity 1s;pointer-events:none}
+@media(max-width:700px){#pp{grid-template-columns:1fr;gap:10px;max-height:60vh;overflow:auto}#hint{display:none}}
+@media(prefers-reduced-motion:reduce){#prog{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div id="stage"><div id="world">
+<svg id="track"></svg>
+
+<!-- 1 CAPA -->
+<section class="frame bare" id="f1" data-x="0" data-y="0" data-s="1.7" data-r="0">
+  <div class="cover">
+    <div>
+      <div class="k"><b>TAG <i>HEUER</i></b> · Proposta de branded content integrada a inbound marketing</div>
+      <h1>O tempo de quem desafia <span>limites</span></h1>
+      <div class="sub">Precisão, inovação e desempenho contados pela história da marca na Fórmula 1.</div>
+    </div>
+    <svg class="watch" viewBox="0 0 440 560" aria-label="Ilustração de cronógrafo">
+      <defs>
+        <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6f8fc"/><stop offset=".45" stop-color="#8b94aa"/><stop offset=".7" stop-color="#d9dee9"/><stop offset="1" stop-color="#6b738a"/></linearGradient>
+        <radialGradient id="dialg" cx="38%" cy="32%"><stop offset="0" stop-color="#1f3687"/><stop offset=".7" stop-color="#0a1440"/><stop offset="1" stop-color="#050A1F"/></radialGradient>
+        <linearGradient id="strap" x1="0" x2="1"><stop offset="0" stop-color="#0b0f1e"/><stop offset=".5" stop-color="#1a2138"/><stop offset="1" stop-color="#0b0f1e"/></linearGradient>
+      </defs>
+      <path d="M150 0h140l-12 120H162z" fill="url(#strap)"/><path d="M162 440h116l12 120H150z" fill="url(#strap)"/>
+      <rect x="140" y="96" width="160" height="50" rx="14" fill="url(#metal)"/><rect x="140" y="414" width="160" height="50" rx="14" fill="url(#metal)"/>
+      <rect x="392" y="262" width="30" height="36" rx="6" fill="url(#metal)"/>
+      <rect x="370" y="178" width="22" height="30" rx="5" fill="url(#metal)" transform="rotate(-40 381 193)"/>
+      <rect x="370" y="352" width="22" height="30" rx="5" fill="url(#metal)" transform="rotate(40 381 367)"/>
+      <circle cx="220" cy="280" r="178" fill="url(#metal)"/>
+      <circle cx="220" cy="280" r="164" fill="#070b1c"/>
+      <g id="bez"></g>
+      <circle cx="220" cy="280" r="132" fill="url(#dialg)"/>
+      <g id="dt"></g>
+      <circle cx="220" cy="224" r="30" fill="#060d2e" stroke="#2F63E0" stroke-width="2"/>
+      <circle cx="166" cy="290" r="27" fill="#060d2e" stroke="#ffffff40" stroke-width="2"/>
+      <circle cx="274" cy="290" r="27" fill="#060d2e" stroke="#ffffff40" stroke-width="2"/>
+      <circle cx="220" cy="344" r="30" fill="#060d2e" stroke="#E4152B" stroke-width="2"/>
+      <line x1="220" y1="224" x2="220" y2="202" stroke="#fff" stroke-width="2" stroke-linecap="round" transform="rotate(40 220 224)"/>
+      <line x1="166" y1="290" x2="166" y2="270" stroke="#fff" stroke-width="2" stroke-linecap="round" transform="rotate(-70 166 290)"/>
+      <line x1="274" y1="290" x2="274" y2="270" stroke="#fff" stroke-width="2" stroke-linecap="round" transform="rotate(120 274 290)"/>
+      <line id="cent" x1="220" y1="344" x2="220" y2="320" stroke="#E4152B" stroke-width="2.4" stroke-linecap="round"/>
+      <line x1="220" y1="280" x2="220" y2="178" stroke="#e8ecf5" stroke-width="6" stroke-linecap="round" transform="rotate(305 220 280)"/>
+      <line x1="220" y1="280" x2="220" y2="162" stroke="#e8ecf5" stroke-width="4.5" stroke-linecap="round" transform="rotate(58 220 280)"/>
+      <line id="sec" x1="220" y1="300" x2="220" y2="156" stroke="#E4152B" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="220" cy="280" r="7" fill="#E4152B"/><circle cx="220" cy="280" r="2.6" fill="#fff"/>
+      <ellipse cx="170" cy="200" rx="90" ry="44" fill="#fff" opacity=".05" transform="rotate(-30 170 200)"/>
+    </svg>
+  </div>
+  <div class="check"></div>
+  <div class="src">Proposta acadêmica. Carrossel, site e vídeo são peças da proposta, criadas pelo grupo.</div>
+</section>
+
+<!-- 2 BRIEFING -->
+<section class="frame" id="f2" data-x="2550" data-y="-650" data-s="1" data-r="-4">
+  <h2><small>Quem é o cliente</small>Briefing</h2>
+  <p class="idea">Relojoaria suíça desde 1860, com <em>o tempo das pistas</em> na sua história.</p>
+  <div class="row" style="grid-template-columns:1fr 1.15fr 1.15fr">
+    <div class="card"><h3>Origem</h3><div><div class="stat r" style="font-size:72px">1860</div><p style="margin-top:14px">Fundada por Edouard Heuer em Saint-Imier, na Suíça. Hoje faz parte do grupo LVMH.</p></div></div>
+    <div class="card"><h3>Valores</h3><div class="chips"><span class="chip r">Precisão</span><span class="chip">Inovação</span><span class="chip">Excelência</span><span class="chip">Desempenho</span><span class="chip">Tradição</span></div></div>
+    <div class="card"><h3>Coleções</h3><div class="chips"><span class="chip">Carrera</span><span class="chip">Monaco</span><span class="chip">Aquaracer</span><span class="chip">Formula 1</span><span class="chip">Connected</span></div></div>
+  </div>
+  <div class="slog"><span>Slogan histórico</span><b>Don't Crack Under Pressure</b></div>
+  <div class="src"><b>Fonte:</b> TAG Heuer, History.</div>
+</section>
+
+<!-- 3 CONTEXTO -->
+<section class="frame" id="f3" data-x="4700" data-y="-250" data-s="1" data-r="3">
+  <h2><small>Mercado e cliente</small>Contexto</h2>
+  <p class="idea">O setor vende mais peças, com valor médio menor. O desafio é <em>sustentar o valor percebido</em>.</p>
+  <div class="row ctx" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:20px">
+    <div class="card"><div class="stat">CHF 12,8 bi</div><div class="lbl">Exportações suíças, 1º sem. 2026<br><i>−0,7% em valor · +2,3% em volume</i></div></div>
+    <div class="card"><div class="stat b">US$ 103,7 mi</div><div class="lbl">Importação brasileira de relógios, jan. a ago. 2026<br><i>+41,9% · Suíça: 56,4%</i></div></div>
+    <div class="card"><div class="stat">US$ 10,5 bi</div><div class="lbl">Usados de luxo, 1º sem. 2026<br><i>+37,2%, fora do controle da marca</i></div></div>
+    <div class="card"><div class="stat r">3×</div><div class="lbl">Vendas da TAG Heuer no Brasil, 2019–2022<br><i>tíquete médio ≈ R$ 20 mil</i></div></div>
+  </div>
+  <div class="src"><b>Fontes:</b> FH (2026) · Augusto, O Hoje (2026), dados Comex Stat/MDIC · Forbes Brasil (2026), dados EveryWatch · Klinke, NeoFeed.</div>
+</section>
+
+<!-- 4 JUSTIFICATIVA -->
+<section class="frame" id="f4" data-x="6500" data-y="1050" data-s="1" data-r="-2">
+  <h2><small>Por que esta proposta</small>Justificativa</h2>
+  <p class="idea">Um público <em>grande, jovem e em crescimento</em> acompanha a F1, mas pode não conhecer a história da marca.</p>
+  <div class="row" style="grid-template-columns:1.25fr 1fr 1fr">
+    <div class="card"><h3>Público da F1</h3><div><div class="stat r">52,8 mi</div><div class="lbl" style="margin-top:16px">de pessoas alcançadas no Brasil na temporada 2026 (fev. a jul.), contra 39,3 mi em 2025<br><i>44% mulheres · 41% com menos de 35 anos</i></div></div></div>
+    <div class="card"><h3>Branded content</h3><div><div class="stat b">2,2%</div><div class="lbl" style="margin-top:16px">de engajamento em vídeos de marca de 1 a 3 min no YouTube, contra 0,3% nos de 3 a 20 min</div></div></div>
+    <div class="card"><h3>Inbound</h3><p>O conteúdo atrai, o inbound organiza o caminho: episódio, site, newsletter. Assim dá para medir o que vem depois.</p></div>
+  </div>
+  <div class="src"><b>Fontes:</b> segundo a F1, noticiado pela imprensa · Ibope, via Máquina do Esporte · Pixability (2º tri. 2026), via eMarketer.</div>
+</section>
+
+<!-- 5 OBJETIVOS -->
+<section class="frame" id="f5" data-x="5300" data-y="2950" data-s="1" data-r="4">
+  <h2><small>O que vamos medir</small>Objetivos e mensuração</h2>
+  <div class="prin"><span><b>Uma métrica orgânica e uma paga em cada etapa.</b> Os tetos de custo são o limite das faixas de mercado de 2026.</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>Etapa</th><th>Métrica</th><th>Meta</th></tr></thead>
+    <tbody>
+      <tr><td>Alcance</td><td>Alcance, impressões, frequência · CPM</td><td>CPM até R$ 20 · alcance acima dos 90 dias anteriores</td></tr>
+      <tr><td>Vídeos</td><td>Visualizações, % assistido, engajamento · CPV</td><td>Engajamento ≥ 2,2% · CPV até R$ 0,30</td></tr>
+      <tr><td>Tráfego</td><td>CTR e CPC dos anúncios · sessões (GA)</td><td>CPC até R$ 2,50 · linha de base na 1ª semana</td></tr>
+      <tr><td>Conversão</td><td>Taxa de conversão · CPL</td><td>CPL até R$ 40 · taxa definida após 2 semanas</td></tr>
+      <tr><td>Relacionamento</td><td>CTR da newsletter</td><td>Acima de 5,48% de clique sobre abertura</td></tr>
+      <tr><td>Posicionamento</td><td>Associação a “precisão, inovação e desempenho”</td><td>Pesquisa antes e depois, mesma amostra</td></tr>
+    </tbody>
+  </table></div>
+  <div class="cost"><b>CPA e ROI</b> ficam de fora: a campanha é institucional e não vende direto. O resultado da mídia paga é o custo por inscrito (CPL).</div>
+  <div class="src"><b>Fontes:</b> Aula 8 (Métricas) · Trafius e V4 Company (2026) · Pixability, via eMarketer · GetResponse, América do Sul · Keller (1993).</div>
+</section>
+
+<!-- 6 SÉRIE -->
+<section class="frame" id="f6" data-x="3200" data-y="3250" data-s="1" data-r="-3">
+  <h2><small>Ação · 1 de 4</small>A série</h2>
+  <div class="serie">
+    <div class="eps">
+      <p class="idea" style="margin:0 0 6px;font-size:30px">4 episódios de 1 a 3 minutos, no YouTube e em Reels. A marca está <em>dentro da história</em>.</p>
+      <div class="ep"><div class="n">1</div><div><h4>O tempo de uma lenda</h4><p>A busca por excelência e disciplina de Ayrton Senna e a relação histórica com a marca.</p></div></div>
+      <div class="ep"><div class="n">2</div><div><h4>Cada segundo importa</h4><p>Bastidores da F1: o tempo nas estratégias, nos pit stops e nas decisões.</p></div></div>
+      <div class="ep"><div class="n">3</div><div><h4>A ciência da precisão</h4><p>A evolução da cronometragem esportiva e da relojoaria.</p></div></div>
+      <div class="ep"><div class="n">4</div><div><h4>Novas gerações, novos limites</h4><p>Histórias de mulheres no automobilismo.</p></div></div>
+    </div>
+    <div class="vid nointer" id="vid">
+      <video id="tv" src="teaser.mp4" poster="teaser_capa.jpg" controls playsinline preload="metadata"></video>
+    </div>
+  </div>
+  <div class="src">Peças da proposta, criadas pelo grupo. O uso do nome e da imagem de Ayrton Senna exige licenciamento com os detentores dos direitos.</div>
+</section>
+
+<!-- 7 PEÇAS -->
+<section class="frame" id="f7" data-x="900" data-y="3650" data-s="1.15" data-r="0">
+  <h2 style="font-size:52px"><small>Ação · 2 de 4</small>As peças</h2>
+  <div class="pecas">
+    <div class="phone" id="phone">
+      <div class="scr">
+        <div class="ig"><i></i>tagheuer<em>Carrossel · 6 slides</em></div>
+        <iframe title="Carrossel A ciência da precisão" data-src="<!DOCTYPE html>
+<html lang=&quot;pt-BR&quot;>
+<head>
+<meta charset=&quot;utf-8&quot;>
+<meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;>
+<title>Carrossel A ciência da precisão</title>
+<link rel=&quot;preconnect&quot; href=&quot;https://fonts.googleapis.com&quot;>
+<link rel=&quot;preconnect&quot; href=&quot;https://fonts.gstatic.com&quot; crossorigin>
+<link href=&quot;https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Unbounded:wght@600;800&amp;display=swap&quot; rel=&quot;stylesheet&quot;>
+<style>
+/* VOICE: premium e direto, uma ideia por slide
+   IDEA: cada slide é uma volta cronometrada, com o ano como tempo de volta
+   PICTURE: ano gigante + mostrador/fração de segundo; faixa quadriculada
+   COLOUR/TYPE: #050A1F, #2F63E0, #E4152B, branco; Unbounded + Inter
+   LAYOUT: 4:5, margens seguras, texto curto (≤25 palavras) */
+:root{--navy:#050A1F;--blue:#2F63E0;--red:#E4152B;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#02040d;color:#fff;font:16px/1.5 Inter,system-ui,sans-serif}
+.slide{container-type:inline-size;aspect-ratio:4/5;position:relative;overflow:hidden;background:radial-gradient(ellipse at 70% 30%,#13245c 0,var(--navy) 62%);flex:none;width:100%;scroll-snap-align:center}
+.slide::before{content:&quot;&quot;;position:absolute;inset:0;background:
+  radial-gradient(.25cqw .25cqw at 12% 18%,#fff9,transparent 60%),radial-gradient(.2cqw .2cqw at 72% 12%,#fff8,transparent 60%),
+  radial-gradient(.3cqw .3cqw at 38% 62%,#fffa,transparent 60%),radial-gradient(.2cqw .2cqw at 88% 48%,#fff7,transparent 60%),
+  radial-gradient(.2cqw .2cqw at 55% 30%,#fff6,transparent 60%),radial-gradient(.3cqw .3cqw at 22% 82%,#fff8,transparent 60%);
+  background-size:50% 40%;opacity:.9}
+.in{position:absolute;inset:7cqw 7cqw 9cqw;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;font:600 2.6cqw Inter,sans-serif;color:#AEB8D6}
+.top b{font-family:Unbounded,sans-serif;color:#fff;letter-spacing:.05em}
+.top b i{font-style:normal;color:var(--red)}
+.yr{font:800 26cqw/0.9 Unbounded,sans-serif;margin-top:auto;letter-spacing:-.02em}
+.frac{font:800 9cqw/1 Unbounded,sans-serif;color:var(--red);margin:3cqw 0 4cqw}
+.tx{font:500 4.6cqw/1.3 Inter,sans-serif;max-width:88%}
+.tx strong{color:#fff;font-weight:700}
+.big{font:800 9.4cqw/1.04 Unbounded,sans-serif;text-transform:uppercase;margin-top:auto;text-wrap:balance}
+.big em{font-style:normal;color:var(--red)}
+.hint{margin-top:5cqw;font:600 3.4cqw Inter,sans-serif;color:#AEB8D6}
+.bar{position:absolute;left:0;right:0;bottom:0;height:3.4cqw;background:repeating-conic-gradient(var(--blue) 0 25%,var(--navy) 0 50%) 0 0/3.4cqw 3.4cqw}
+.num{position:absolute;right:7cqw;bottom:5.2cqw;font:600 2.4cqw Inter,sans-serif;color:#AEB8D6}
+.dial{position:absolute;right:-12cqw;top:16cqw;width:70cqw;opacity:.95}
+.redline{width:18cqw;height:1.2cqw;background:var(--red);margin:0 0 4cqw}
+.flag{position:absolute;right:7cqw;top:18cqw;width:38cqw;aspect-ratio:1;background:repeating-conic-gradient(#fff 0 25%,transparent 0 50%) 0 0/9.5cqw 9.5cqw;transform:rotate(-12deg);opacity:.9;border-radius:2cqw}
+.play{width:22cqw;aspect-ratio:1;border-radius:50%;background:var(--red);display:grid;place-items:center;margin-top:18cqw}
+.play::after{content:&quot;&quot;;border-left:7cqw solid #fff;border-top:4.4cqw solid transparent;border-bottom:4.4cqw solid transparent;margin-left:1.6cqw}
+/* modos */
+.ui{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
+.bar2{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+h1{font:700 20px Unbounded,sans-serif;margin:0;text-transform:uppercase}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button{background:#ffffff12;border:1.5px solid #ffffff2a;color:#fff;border-radius:999px;padding:10px 18px;font:600 15px Inter,sans-serif;cursor:pointer;min-height:44px}
+button[aria-pressed=true]{background:var(--red);border-color:var(--red)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.view{position:relative;max-width:540px;margin:0 auto}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:6px}
+.track::-webkit-scrollbar{display:none}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;padding:0;border-radius:50%;background:#050A1Fcc}
+.prev{left:-56px}.next{right:-56px}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:12px}
+.dots i{width:7px;height:7px;border-radius:50%;background:#ffffff40}.dots i.on{background:#2F8BFF}
+.cap{max-width:540px;margin:18px auto 0;background:#0B1533;border:1px solid #ffffff1f;border-radius:14px;padding:16px;font-size:15px;color:#d6dcee;white-space:pre-line}
+.cap b{color:#fff}
+.grid{display:none;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:20px}
+.grid .slide{width:100%}
+.grid figure{margin:0}.grid figcaption{font-size:13px;color:#AEB8D6;margin-top:6px}
+body.g .view,body.g .dots,body.g .cap{display:none}body.g .grid{display:grid}
+.note{font-size:13px;color:#AEB8D6;text-align:center;margin-top:14px}
+@media(max-width:680px){.prev{left:6px}.next{right:6px}}
+/* embutido no celular da apresentação */
+body.embed{background:transparent}
+body.embed .ui{padding:0;max-width:none}
+body.embed .bar2,body.embed .grid,body.embed .note,body.embed .cap{display:none}
+body.embed .view{max-width:none}
+body.embed .track{border-radius:0}
+body.embed .nav{width:32px;height:32px;font-size:14px;opacity:.75}body.embed .prev{left:6px}body.embed .next{right:6px}
+body.embed .dots{margin-top:8px}
+@media(prefers-reduced-motion:reduce){.track{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class=&quot;ui&quot;>
+  <div class=&quot;bar2&quot;>
+    <h1>A ciência da precisão · Ep. 3</h1>
+    <div class=&quot;btns&quot;><button id=&quot;bn&quot; aria-pressed=&quot;true&quot;>Navegar</button><button id=&quot;bg&quot; aria-pressed=&quot;false&quot;>Grade para print</button></div>
+  </div>
+  <div class=&quot;view&quot;>
+    <div class=&quot;track&quot; id=&quot;track&quot;></div>
+    <button class=&quot;nav prev&quot; id=&quot;prev&quot; aria-label=&quot;Slide anterior&quot;>‹</button>
+    <button class=&quot;nav next&quot; id=&quot;next&quot; aria-label=&quot;Próximo slide&quot;>›</button>
+  </div>
+  <div class=&quot;dots&quot; id=&quot;dots&quot;></div>
+  <div class=&quot;cap&quot; id=&quot;cap&quot;></div>
+  <div class=&quot;grid&quot; id=&quot;grid&quot;></div>
+  <p class=&quot;note&quot;>Peça da proposta, criada pelo grupo. Formato 4:5 (1080 × 1350 px).</p>
+</div>
+<script>
+{
+const EMBED=true;
+const dial=(t)=>`<svg class=&quot;dial&quot; viewBox=&quot;0 0 200 200&quot;><circle cx=&quot;100&quot; cy=&quot;100&quot; r=&quot;96&quot; fill=&quot;none&quot; stroke=&quot;#ffffff22&quot; stroke-width=&quot;2&quot;/><circle cx=&quot;100&quot; cy=&quot;100&quot; r=&quot;80&quot; fill=&quot;#071030&quot; stroke=&quot;#2F63E0&quot; stroke-width=&quot;2&quot;/>${Array.from({length:100},(_,i)=>{const a=i*3.6*Math.PI/180,r1=i%10?74:68;return`<line x1=&quot;${100+r1*Math.sin(a)}&quot; y1=&quot;${100-r1*Math.cos(a)}&quot; x2=&quot;${100+78*Math.sin(a)}&quot; y2=&quot;${100-78*Math.cos(a)}&quot; stroke=&quot;${i%10?'#ffffff44':'#fff'}&quot; stroke-width=&quot;${i%10?.6:1.4}&quot;/>`}).join('')}<line x1=&quot;100&quot; y1=&quot;112&quot; x2=&quot;100&quot; y2=&quot;28&quot; stroke=&quot;#E4152B&quot; stroke-width=&quot;2.4&quot; stroke-linecap=&quot;round&quot; transform=&quot;rotate(${t} 100 100)&quot;/><circle cx=&quot;100&quot; cy=&quot;100&quot; r=&quot;4&quot; fill=&quot;#E4152B&quot;/></svg>`;
+const head='<div class=&quot;top&quot;><b>TAG <i>HEUER</i></b><span>A ciência da precisão</span></div>';
+const S=[
+ `${dial(36)}<div class=&quot;in&quot;>${head}<div class=&quot;redline&quot; style=&quot;margin-top:auto&quot;></div><div class=&quot;big&quot; style=&quot;margin-top:0&quot;>Você sabe medir <em>um segundo</em> de verdade?</div><div class=&quot;hint&quot;>Deslize →</div></div>`,
+ `${dial(3.6)}<div class=&quot;in&quot;>${head}<div class=&quot;yr&quot;>1916</div><div class=&quot;frac&quot;>1/100 s</div><div class=&quot;tx&quot;>A Heuer apresenta o <strong>Mikrograph</strong>, primeiro cronógrafo preciso a um centésimo de segundo.</div></div>`,
+ `<div class=&quot;flag&quot;></div><div class=&quot;in&quot;>${head}<div class=&quot;yr&quot;>1963</div><div class=&quot;frac&quot;>Carrera</div><div class=&quot;tx&quot;>Nasce o <strong>Carrera</strong>, com nome tirado da corrida Carrera Panamericana.</div></div>`,
+ `${dial(0.36)}<div class=&quot;in&quot;>${head}<div class=&quot;yr&quot;>1971</div><div class=&quot;frac&quot;>1/1000 s</div><div class=&quot;tx&quot;>O sistema <strong>Centigraph</strong>, usado pela Ferrari, registra tempos até o milésimo de segundo.</div></div>`,
+ `<div class=&quot;flag&quot; style=&quot;opacity:.35&quot;></div><div class=&quot;in&quot;>${head}<div class=&quot;yr&quot;>2025</div><div class=&quot;frac&quot;>F1</div><div class=&quot;tx&quot;>A TAG Heuer volta à <strong>Fórmula 1</strong> como Cronometrista Oficial.</div></div>`,
+ `<div class=&quot;in&quot;>${head}<div class=&quot;play&quot;></div><div class=&quot;big&quot;>Assista ao <em>episódio completo</em> no YouTube.</div><div class=&quot;hint&quot;>Link na bio.</div></div>`];
+const slide=(h,i)=>`<div class=&quot;slide&quot;>${h}<span class=&quot;num&quot;>${i+1}/6</span><div class=&quot;bar&quot;></div></div>`;
+const track=document.getElementById('track'),dots=document.getElementById('dots');
+track.innerHTML=S.map(slide).join('');
+document.getElementById('grid').innerHTML=S.map((h,i)=>`<figure>${slide(h,i)}<figcaption>Slide ${i+1}</figcaption></figure>`).join('');
+dots.innerHTML=S.map(()=>'<i></i>').join('');
+document.getElementById('cap').innerHTML='<b>Legenda do post</b>\nDo centésimo ao milésimo de segundo: a história da TAG Heuer também se mede no cronômetro. Arraste para ver os marcos e assista ao Ep. 3 de “O tempo de quem desafia limites”. Link na bio.\n\n#TAGHeuer #DontCrackUnderPressure #Formula1 #Relojoaria #OTempoDeQuemDesafiaLimites';
+let cur=0;
+const go=i=>{cur=Math.max(0,Math.min(S.length-1,i));track.scrollTo({left:cur*track.clientWidth,behavior:'smooth'})};
+const mark=()=>{cur=Math.round(track.scrollLeft/Math.max(1,track.clientWidth));[...dots.children].forEach((d,i)=>d.classList.toggle('on',i===cur))};
+track.addEventListener('scroll',mark,{passive:true});mark();
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.getElementById('next').onclick=()=>go(cur+1);
+if(EMBED){document.body.classList.add('embed');
+ addEventListener('keydown',e=>{try{parent.postMessage({deckKey:e.key},'*')}catch(_){}});}
+else addEventListener('keydown',e=>{if(document.body.classList.contains('g'))return;if(e.key==='ArrowRight'){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}});
+const bn=document.getElementById('bn'),bg=document.getElementById('bg');
+bn.onclick=()=>{document.body.classList.remove('g');bn.setAttribute('aria-pressed','true');bg.setAttribute('aria-pressed','false');requestAnimationFrame(()=>go(cur))};
+bg.onclick=()=>{document.body.classList.add('g');bg.setAttribute('aria-pressed','true');bn.setAttribute('aria-pressed','false')};
+addEventListener('resize',()=>track.scrollTo({left:cur*track.clientWidth}));
+}
+</script>
+</body>
+</html>
+"></iframe>
+        <div class="igcap"><b>tagheuer</b> Do centésimo ao milésimo de segundo: a história da TAG Heuer também se mede no cronômetro. Arraste para ver os marcos.</div>
+      </div>
+    </div>
+    <div id="browser">
+      <div class="br">
+        <div class="url"><i></i><i></i><i></i><span>geovannafrizzo.github.io/PEDROTRA/</span></div>
+        <div class="vp"><iframe title="Página especial do site" data-src="<!DOCTYPE html>
+<html lang=&quot;pt-BR&quot;>
+<head>
+<meta charset=&quot;utf-8&quot;>
+<meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;>
+<title>O tempo de quem desafia limites</title>
+<link rel=&quot;preconnect&quot; href=&quot;https://fonts.googleapis.com&quot;>
+<link rel=&quot;preconnect&quot; href=&quot;https://fonts.gstatic.com&quot; crossorigin>
+<link href=&quot;https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Unbounded:wght@500;700;800&amp;display=swap&quot; rel=&quot;stylesheet&quot;>
+<style>
+/* VOICE: premium, sóbrio, tenso — comercial de relógio
+   IDEA: a página é um cronômetro de corrida: linha do tempo como voltas cronometradas
+   PICTURE: mostrador de cronógrafo grande no banner, ponteiro correndo
+   COLOUR/TYPE: azul-marinho #050A1F, azul #2F63E0, vermelho #E4152B, branco; Unbounded + Inter
+   LAYOUT: banner cheio, grade de episódios, trilho da linha do tempo, artigos, quiz, newsletter */
+:root{--navy:#050A1F;--navy2:#0B1533;--blue:#2F63E0;--red:#E4152B;--ink:#fff;--mute:#AEB8D6;--line:rgba(255,255,255,.12);color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--navy);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-family:Unbounded,Inter,sans-serif;text-transform:uppercase;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(26px,3.6vw,40px);font-weight:700}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(4vw,18px)}
+.band{padding:clamp(48px,7vw,96px) 0}
+.stars{background:
+  radial-gradient(1px 1px at 12% 18%,#fff9,transparent 60%),radial-gradient(1px 1px at 72% 12%,#fff8,transparent 60%),
+  radial-gradient(1.5px 1.5px at 38% 62%,#fffa,transparent 60%),radial-gradient(1px 1px at 88% 48%,#fff7,transparent 60%),
+  radial-gradient(1px 1px at 55% 30%,#fff6,transparent 60%),radial-gradient(1.5px 1.5px at 22% 82%,#fff8,transparent 60%),
+  radial-gradient(1px 1px at 64% 88%,#fff6,transparent 60%),radial-gradient(1px 1px at 92% 78%,#fff9,transparent 60%);
+  background-size:420px 420px}
+.check{height:14px;background:repeating-conic-gradient(var(--blue) 0 25%,var(--navy) 0 50%) 0 0/14px 14px}
+.mock{background:var(--red);color:#fff;font-size:13px;text-align:center;padding:6px 12px}
+header{position:sticky;top:0;z-index:5;background:rgba(5,10,31,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:24px;min-height:64px;flex-wrap:wrap}
+.logo{font-family:Unbounded,sans-serif;font-weight:800;letter-spacing:.06em;font-size:18px;text-decoration:none}
+.logo b{color:var(--red)}
+nav{display:flex;gap:20px;margin-left:auto;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+nav a{text-decoration:none}nav a:hover{color:#fff}
+.hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 75% 40%,#13245c 0,var(--navy) 60%)}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;min-height:min(78vh,720px);padding-block:48px}
+.hero h1{font-size:clamp(34px,5.4vw,68px);font-weight:800}
+.hero h1 em{font-style:normal;color:var(--red)}
+.hero p{color:var(--mute);font-size:18px;max-width:34em;margin:22px 0 30px}
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--red);color:#fff;border:0;border-radius:999px;padding:14px 26px;font:600 16px Inter,sans-serif;text-decoration:none;cursor:pointer;min-height:48px}
+.btn:hover{filter:brightness(1.1)}.btn:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.btn.ghost{background:transparent;border:1.5px solid #fff6}
+.dial{width:100%;max-width:460px;justify-self:center;filter:drop-shadow(0 30px 60px #000a)}
+.kicker{color:var(--red);font-weight:600;font-size:14px;margin-bottom:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:36px}
+.ep{background:var(--navy2);border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:12px;transition:transform .25s}
+.ep:hover{transform:translateY(-4px);border-color:#2F63E088}
+.ep .n{font-family:Unbounded,sans-serif;font-size:44px;font-weight:800;color:var(--blue);line-height:1}
+.ep h3{font-size:17px}.ep p{margin:0;color:var(--mute);font-size:15px;flex:1}
+.ep .d{font-size:13px;color:#fff;display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:10px}
+.ep .d span:last-child{color:var(--red);font-weight:600}
+.tl{position:relative;margin-top:44px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:14px}
+.tl::before{content:&quot;&quot;;position:absolute;left:0;right:0;top:27px;height:2px;background:linear-gradient(90deg,var(--blue),var(--red))}
+.tl div{position:relative;padding-top:56px}
+.tl div::before{content:&quot;&quot;;position:absolute;top:19px;left:0;width:18px;height:18px;border-radius:50%;background:var(--navy);border:3px solid var(--red)}
+.tl b{font-family:Unbounded,sans-serif;font-size:20px;display:block;margin-bottom:6px;white-space:nowrap}
+.tl p{margin:0;font-size:14px;color:var(--mute)}
+.arts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:36px}
+.art{border-radius:18px;overflow:hidden;background:var(--navy2);border:1px solid var(--line)}
+.art .img{aspect-ratio:16/9;display:grid;place-items:center;font-family:Unbounded,sans-serif;font-size:34px;font-weight:800}
+.art:nth-child(1) .img{background:linear-gradient(135deg,#0d1a45,var(--blue))}
+.art:nth-child(2) .img{background:repeating-conic-gradient(#fff 0 25%,#0d1533 0 50%) 0 0/36px 36px;color:var(--navy);text-shadow:0 0 0 #fff}
+.art:nth-child(2) .img span{background:#fff;padding:4px 14px;border-radius:8px}
+.art:nth-child(3) .img{background:linear-gradient(135deg,#3a0710,var(--red))}
+.art .tx{padding:20px}.art h3{font-size:16px;margin-bottom:8px}.art p{margin:0;color:var(--mute);font-size:15px}
+.tag{display:inline-block;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin-top:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.card{background:var(--navy2);border:1px solid var(--line);border-radius:22px;padding:clamp(22px,3vw,36px)}
+.q{font-weight:600;font-size:18px;margin:18px 0 14px;min-height:3em}
+.opts{display:grid;gap:10px}
+.opts button{background:#ffffff0d;border:1.5px solid var(--line);color:#fff;border-radius:12px;padding:12px 16px;text-align:left;font:500 16px Inter,sans-serif;cursor:pointer;min-height:48px}
+.opts button:hover{border-color:#fff6}
+.opts button.ok{border-color:#3ecf7a;background:#3ecf7a22}.opts button.no{border-color:var(--red);background:#e4152b22}
+.qfoot{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:12px;flex-wrap:wrap;color:var(--mute);font-size:14px}
+form{display:grid;gap:14px;margin-top:18px}
+label.f{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+input[type=text],input[type=email]{background:#ffffff0d;border:1.5px solid var(--line);border-radius:12px;color:#fff;padding:12px 14px;font:16px Inter,sans-serif;min-height:48px}
+.lgpd{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--mute);line-height:1.5}
+.lgpd input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--red)}
+.msg{font-size:14px;color:#7fe0a6;min-height:1.4em}
+footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--mute);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer strong{color:#fff}
+@media(max-width:980px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.tl{grid-template-columns:1fr;gap:0}.tl::before{left:8px;right:auto;top:0;bottom:0;width:2px;height:auto}.tl div{padding:0 0 22px 40px}.tl div::before{top:4px}.arts{grid-template-columns:1fr}}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr;min-height:0}.dial{max-width:300px;order:-1}.two{grid-template-columns:1fr}nav{display:none}}
+@media(max-width:520px){.grid4{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+.hand{transform-origin:200px 200px;animation:sweep 60s linear infinite}
+.sub{transform-origin:200px 268px;animation:sweep 1s steps(100) infinite}
+@keyframes sweep{to{transform:rotate(360deg)}}
+.hand,.sub{animation:none!important}header{backdrop-filter:none!important;background:#050A1F!important}</style>
+</head>
+<body>
+<div class=&quot;mock&quot;>Mockup de proposta acadêmica: não é página oficial da TAG Heuer.</div>
+<header><div class=&quot;wrap&quot;>
+  <a class=&quot;logo&quot; href=&quot;#topo&quot;>TAG <b>HEUER</b></a>
+  <nav><a href=&quot;#episodios&quot;>Episódios</a><a href=&quot;#linha&quot;>Linha do tempo</a><a href=&quot;#artigos&quot;>Artigos</a><a href=&quot;#quiz&quot;>Quiz</a><a href=&quot;#newsletter&quot;>Newsletter</a></nav>
+</div></header>
+
+<section class=&quot;hero stars&quot; id=&quot;topo&quot;><div class=&quot;wrap&quot;>
+  <div>
+    <div class=&quot;kicker&quot;>Série original · TAG Heuer no automobilismo</div>
+    <h1>O tempo de quem <em>desafia limites</em></h1>
+    <p>Uma série sobre precisão, dedicação e superação na trajetória da TAG Heuer no automobilismo: do centésimo de segundo de 1916 à volta à Fórmula 1 em 2025.</p>
+    <a class=&quot;btn&quot; href=&quot;#episodios&quot;>▶ Assistir à série</a>
+  </div>
+  <svg class=&quot;dial&quot; viewBox=&quot;0 0 400 400&quot; aria-label=&quot;Ilustração de mostrador de cronógrafo&quot;>
+    <defs><radialGradient id=&quot;g&quot; cx=&quot;40%&quot; cy=&quot;35%&quot;><stop offset=&quot;0&quot; stop-color=&quot;#1b2f72&quot;/><stop offset=&quot;1&quot; stop-color=&quot;#050A1F&quot;/></radialGradient>
+    <linearGradient id=&quot;m&quot; x1=&quot;0&quot; y1=&quot;0&quot; x2=&quot;1&quot; y2=&quot;1&quot;><stop offset=&quot;0&quot; stop-color=&quot;#f4f6fb&quot;/><stop offset=&quot;.5&quot; stop-color=&quot;#8a93a8&quot;/><stop offset=&quot;1&quot; stop-color=&quot;#e8ebf2&quot;/></linearGradient></defs>
+    <circle cx=&quot;200&quot; cy=&quot;200&quot; r=&quot;196&quot; fill=&quot;url(#m)&quot;/><circle cx=&quot;200&quot; cy=&quot;200&quot; r=&quot;182&quot; fill=&quot;#0a0f24&quot;/>
+    <circle cx=&quot;200&quot; cy=&quot;200&quot; r=&quot;168&quot; fill=&quot;url(#g)&quot;/>
+    <g id=&quot;ticks&quot;></g>
+    <circle cx=&quot;200&quot; cy=&quot;132&quot; r=&quot;34&quot; fill=&quot;#071030&quot; stroke=&quot;#2F63E0&quot; stroke-width=&quot;2&quot;/>
+    <circle cx=&quot;138&quot; cy=&quot;210&quot; r=&quot;30&quot; fill=&quot;#071030&quot; stroke=&quot;#ffffff44&quot; stroke-width=&quot;2&quot;/>
+    <circle cx=&quot;262&quot; cy=&quot;210&quot; r=&quot;30&quot; fill=&quot;#071030&quot; stroke=&quot;#ffffff44&quot; stroke-width=&quot;2&quot;/>
+    <circle cx=&quot;200&quot; cy=&quot;268&quot; r=&quot;34&quot; fill=&quot;#071030&quot; stroke=&quot;#E4152B&quot; stroke-width=&quot;2&quot;/>
+    <text x=&quot;200&quot; y=&quot;137&quot; fill=&quot;#fff&quot; font-family=&quot;Unbounded&quot; font-size=&quot;13&quot; text-anchor=&quot;middle&quot;>1916</text>
+    <text x=&quot;200&quot; y=&quot;314&quot; fill=&quot;#E4152B&quot; font-family=&quot;Inter&quot; font-size=&quot;10&quot; font-weight=&quot;700&quot; text-anchor=&quot;middle&quot;>1/100 s</text>
+    <line class=&quot;sub&quot; x1=&quot;200&quot; y1=&quot;268&quot; x2=&quot;200&quot; y2=&quot;240&quot; stroke=&quot;#E4152B&quot; stroke-width=&quot;2.5&quot; stroke-linecap=&quot;round&quot;/>
+    <line class=&quot;hand&quot; x1=&quot;200&quot; y1=&quot;226&quot; x2=&quot;200&quot; y2=&quot;48&quot; stroke=&quot;#E4152B&quot; stroke-width=&quot;3&quot; stroke-linecap=&quot;round&quot;/>
+    <circle cx=&quot;200&quot; cy=&quot;200&quot; r=&quot;7&quot; fill=&quot;#E4152B&quot;/><circle cx=&quot;200&quot; cy=&quot;200&quot; r=&quot;3&quot; fill=&quot;#fff&quot;/>
+  </svg>
+</div></section>
+<div class=&quot;check&quot;></div>
+
+<section class=&quot;band&quot; id=&quot;episodios&quot;><div class=&quot;wrap&quot;>
+  <div class=&quot;kicker&quot;>4 episódios · YouTube e Reels</div>
+  <h2>A série</h2>
+  <div class=&quot;grid4&quot; id=&quot;eps&quot;></div>
+</div></section>
+
+<section class=&quot;band stars&quot; id=&quot;linha&quot; style=&quot;background-color:#071030&quot;><div class=&quot;wrap&quot;>
+  <div class=&quot;kicker&quot;>Voltas cronometradas</div>
+  <h2>A TAG Heuer no automobilismo</h2>
+  <div class=&quot;tl&quot; id=&quot;tl&quot;></div>
+</div></section>
+
+<section class=&quot;band&quot; id=&quot;artigos&quot;><div class=&quot;wrap&quot;>
+  <div class=&quot;kicker&quot;>Para ler depois do episódio</div>
+  <h2>Artigos</h2>
+  <div class=&quot;arts&quot;>
+    <article class=&quot;art&quot;><div class=&quot;img&quot;>1/1000</div><div class=&quot;tx&quot;><h3>Do centésimo ao milésimo de segundo</h3><p>Como a cronometragem esportiva evoluiu, do Mikrograph de 1916 ao Centigraph de 1971.</p><span class=&quot;tag&quot;>Título de proposta</span></div></article>
+    <article class=&quot;art&quot;><div class=&quot;img&quot;><span>1963</span></div><div class=&quot;tx&quot;><h3>A corrida que deu nome a um relógio</h3><p>A Carrera Panamericana e o nascimento do Carrera.</p><span class=&quot;tag&quot;>Título de proposta</span></div></article>
+    <article class=&quot;art&quot;><div class=&quot;img&quot;>F1</div><div class=&quot;tx&quot;><h3>De volta ao cronômetro oficial</h3><p>Cronometrista Oficial de 1992 a 2003 e de novo a partir de 2025.</p><span class=&quot;tag&quot;>Título de proposta</span></div></article>
+  </div>
+</div></section>
+
+<section class=&quot;band&quot; style=&quot;padding-top:0&quot;><div class=&quot;wrap two&quot;>
+  <div class=&quot;card&quot; id=&quot;quiz&quot;>
+    <div class=&quot;kicker&quot;>Quiz</div>
+    <h2 style=&quot;font-size:clamp(22px,2.6vw,30px)&quot;>Quanto vale um segundo?</h2>
+    <div class=&quot;q&quot; id=&quot;qq&quot;></div>
+    <div class=&quot;opts&quot; id=&quot;qo&quot;></div>
+    <div class=&quot;qfoot&quot;><span id=&quot;qs&quot;></span><a class=&quot;btn ghost&quot; href=&quot;https://www.instagram.com/tagheuer/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>Mais quizzes nos Stories ↗</a></div>
+  </div>
+  <div class=&quot;card&quot; id=&quot;newsletter&quot;>
+    <div class=&quot;kicker&quot;>Newsletter</div>
+    <h2 style=&quot;font-size:clamp(22px,2.6vw,30px)&quot;>Cada episódio no seu e-mail</h2>
+    <p style=&quot;color:var(--mute);margin:12px 0 0&quot;>Novo episódio, a curiosidade “Você sabia?” e o link para esta página.</p>
+    <form id=&quot;nf&quot; novalidate>
+      <label class=&quot;f&quot;>Nome<input type=&quot;text&quot; id=&quot;nome&quot; autocomplete=&quot;name&quot;></label>
+      <label class=&quot;f&quot;>E-mail<input type=&quot;email&quot; id=&quot;email&quot; autocomplete=&quot;email&quot; required></label>
+      <label class=&quot;lgpd&quot;><input type=&quot;checkbox&quot; id=&quot;ok&quot; required><span>Autorizo o uso do meu nome e e-mail para receber a newsletter “O tempo de quem desafia limites”, conforme a LGPD (Lei 13.709/2018). Posso cancelar a inscrição a qualquer momento.</span></label>
+      <button class=&quot;btn&quot; type=&quot;submit&quot;>Quero receber</button>
+      <div class=&quot;msg&quot; id=&quot;nm&quot; role=&quot;status&quot;></div>
+    </form>
+  </div>
+</div></section>
+
+<div class=&quot;check&quot;></div>
+<footer><div class=&quot;wrap&quot;>
+  <span><strong>Mockup de proposta acadêmica, não é página oficial da TAG Heuer.</strong> Peça criada pelo grupo para a campanha “O tempo de quem desafia limites”.</span>
+  <span>Fontes: TAG Heuer (History); Formula 1 (2025).</span>
+</div></footer>
+
+<script>
+{
+const eps=[
+ [&quot;O tempo de uma lenda&quot;,&quot;A busca por excelência e disciplina de Ayrton Senna e a relação histórica com a marca.&quot;],
+ [&quot;Cada segundo importa&quot;,&quot;Bastidores da F1: o tempo nas estratégias, nos pit stops e nas decisões das equipes.&quot;],
+ [&quot;A ciência da precisão&quot;,&quot;A evolução da cronometragem esportiva, ligando tecnologia, inovação e relojoaria.&quot;],
+ [&quot;Novas gerações, novos limites&quot;,&quot;Histórias de mulheres no automobilismo.&quot;]];
+document.getElementById('eps').innerHTML=eps.map((e,i)=>`<article class=&quot;ep&quot;><div class=&quot;n&quot;>0${i+1}</div><h3>${e[0]}</h3><p>${e[1]}</p><div class=&quot;d&quot;><span>1 a 3 min</span><span>Em breve</span></div></article>`).join('');
+const tl=[
+ [&quot;1916&quot;,&quot;Mikrograph: o primeiro cronógrafo preciso a 1/100 de segundo.&quot;],
+ [&quot;1963&quot;,&quot;Nasce o Carrera, com nome da corrida Carrera Panamericana.&quot;],
+ [&quot;1969&quot;,&quot;Primeiro logotipo não automotivo em um carro de F1, com Jo Siffert.&quot;],
+ [&quot;1971&quot;,&quot;O Centigraph, usado pela Ferrari, registra o milésimo de segundo.&quot;],
+ [&quot;1985&quot;,&quot;O grupo dono da McLaren compra a Heuer: nasce a TAG Heuer.&quot;],
+ [&quot;1992–2003&quot;,&quot;Cronometrista Oficial da Fórmula 1.&quot;],
+ [&quot;2025&quot;,&quot;Volta à F1 como Cronometrista Oficial.&quot;]];
+document.getElementById('tl').innerHTML=tl.map(t=>`<div><b>${t[0]}</b><p>${t[1]}</p></div>`).join('');
+let ti='';for(let i=0;i<60;i++){const a=i*6*Math.PI/180,r1=i%5?160:150,r2=166;ti+=`<line x1=&quot;${200+r1*Math.sin(a)}&quot; y1=&quot;${200-r1*Math.cos(a)}&quot; x2=&quot;${200+r2*Math.sin(a)}&quot; y2=&quot;${200-r2*Math.cos(a)}&quot; stroke=&quot;${i%5?'#ffffff55':'#fff'}&quot; stroke-width=&quot;${i%5?1:2.5}&quot;/>`}
+document.getElementById('ticks').innerHTML=ti;
+const Q=[
+ [&quot;Em 1916, o Mikrograph media o tempo com precisão de…&quot;,[&quot;1/10 de segundo&quot;,&quot;1/100 de segundo&quot;,&quot;1 segundo&quot;],1],
+ [&quot;Em 1971, o sistema Centigraph, usado pela Ferrari, registrava tempos até…&quot;,[&quot;o décimo de segundo&quot;,&quot;o centésimo de segundo&quot;,&quot;o milésimo de segundo&quot;],2],
+ [&quot;O nome Carrera, de 1963, veio de…&quot;,[&quot;a corrida Carrera Panamericana&quot;,&quot;o nome de um piloto&quot;,&quot;um modelo de carro&quot;],0],
+ [&quot;Em que ano a TAG Heuer voltou à F1 como Cronometrista Oficial?&quot;,[&quot;2003&quot;,&quot;2019&quot;,&quot;2025&quot;],2]];
+let qi=0,pts=0;const qq=document.getElementById('qq'),qo=document.getElementById('qo'),qs=document.getElementById('qs');
+function show(){if(qi>=Q.length){qq.textContent=`Você acertou ${pts} de ${Q.length}. Cada segundo importa.`;qo.innerHTML='<button id=&quot;again&quot;>Jogar de novo</button>';document.getElementById('again').onclick=()=>{qi=0;pts=0;show()};qs.textContent='';return}
+ const [p,o]=Q[qi];qq.textContent=p;qs.textContent=`Pergunta ${qi+1} de ${Q.length}`;
+ qo.innerHTML=o.map((t,i)=>`<button data-i=&quot;${i}&quot;>${t}</button>`).join('');}
+qo.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b||qo.dataset.lock)return;const c=Q[qi][2];qo.dataset.lock=1;
+ if(+b.dataset.i===c){b.classList.add('ok');pts++}else{b.classList.add('no');qo.children[c].classList.add('ok')}
+ setTimeout(()=>{delete qo.dataset.lock;qi++;show()},1100)});
+show();
+document.getElementById('nf').addEventListener('submit',e=>{e.preventDefault();const m=document.getElementById('nm'),em=document.getElementById('email').value.trim();
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){m.style.color='#ff8090';m.textContent='Digite um e-mail válido.';return}
+ if(!document.getElementById('ok').checked){m.style.color='#ff8090';m.textContent='Para se inscrever, marque o consentimento (LGPD).';return}
+ m.style.color='#7fe0a6';m.textContent='Inscrição simulada: é um mockup, nenhum dado foi enviado.';e.target.reset()});
+}
+</script>
+<script>addEventListener('keydown',e=>{if(e.target.closest&amp;&amp;e.target.closest('input,textarea'))return;try{parent.postMessage({deckKey:e.key},'*')}catch(_){}})</script></body>
+</html>
+"></iframe></div>
+      </div>
+      <div class="acts">
+        <span class="mini"><b>Stories:</b> enquetes “Quanto vale um segundo?” → Ep. 2 · <b>Newsletter:</b> episódio novo e “Você sabia?”</span>
+      </div>
+    </div>
+  </div>
+  <div class="src">Carrossel (Instagram, apoio ao Ep. 3) e página especial no site: peças da proposta, criadas pelo grupo. Mockup acadêmico, não é página oficial da TAG Heuer.</div>
+</section>
+
+<!-- 7b MÍDIA PAGA -->
+<section class="frame" id="f7b" data-x="-1100" data-y="4650" data-s="1" data-r="-3">
+  <h2><small>Ação · 3 de 4</small>Mídia paga</h2>
+  <p class="idea"><em>R$ 20 mil em 4 semanas</em> para levar a série a quem ainda não conhece a marca.</p>
+  <div class="row" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    <div class="card"><h3>YouTube · in-stream</h3><div><div class="stat b">R$ 8 mil</div><div class="lbl" style="margin-top:16px">Episódios como anúncio<br><i>CPV de R$ 0,10 a R$ 0,30 → 26 mil a 80 mil visualizações</i></div></div></div>
+    <div class="card"><h3>Reels e Stories</h3><div><div class="stat b">R$ 8 mil</div><div class="lbl" style="margin-top:16px">Teaser e carrossel para alcance<br><i>CPM de R$ 8 a R$ 20 → 400 mil a 1 milhão de impressões</i></div></div></div>
+    <div class="card"><h3>Anúncio da newsletter</h3><div><div class="stat r">R$ 4 mil</div><div class="lbl" style="margin-top:16px">Leva à página especial<br><i>CPL de R$ 5 a R$ 40 → 100 a 800 inscrições</i></div></div></div>
+  </div>
+  <div class="slog" style="margin-top:22px"><span>Remarketing</span><b style="font:600 26px Inter,sans-serif">quem viu metade de um episódio recebe o anúncio da newsletter</b></div>
+  <div class="src"><b>Fontes:</b> V4 Company (2026) · Trafius (2026), estimativas de mercado · Meio &amp; Mensagem: custos da Meta +12,15% em 2026.</div>
+</section>
+
+<!-- 8 JORNADA -->
+<section class="frame" id="f8" data-x="-1500" data-y="2500" data-s="1" data-r="3">
+  <h2><small>Ação · 4 de 4</small>Jornada de inbound</h2>
+  <div class="jr"><div class="flow">
+    <div class="st"><h4>Atração</h4><p>Série, Reels e carrossel<br><i>YouTube e Instagram · alcance, engajamento, retenção</i></p></div>
+    <div class="st"><h4>Conversão</h4><p>Página especial e formulário<br><i>Site · visitas e inscrições</i></p></div>
+    <div class="st"><h4>Relacionamento</h4><p>Newsletter semanal<br><i>E-mail · cliques</i></p></div>
+    <div class="st"><h4>Encantamento</h4><p>Quiz e compartilhamento<br><i>Instagram · compartilhamentos e salvamentos</i></p></div>
+  </div>
+  <div class="anal"><b>Análise</b> transversal a todas as etapas: acompanhamento semanal, relatório final e pesquisa antes e depois.</div>
+  <div class="gantt" id="gantt"></div>
+  <div class="care"><b>Cuidados:</b> licenciar nome e imagem de Senna e as imagens de arquivo · consentimento explícito na newsletter (LGPD, Lei 13.709/2018).</div></div>
+  <div class="src"><b>Fonte:</b> RD Station, Inbound Marketing: guia definitivo (etapas adaptadas). Cronograma: proposta de trabalho do grupo.</div>
+</section>
+
+<!-- 9 REFERÊNCIAS -->
+<section class="frame" id="f9" data-x="-3050" data-y="700" data-s="1" data-r="-2">
+  <h2 style="font-size:52px"><small>Resultado esperado: mais reconhecimento e um público que conheça a marca antes de comprá-la.</small>Referências</h2>
+  <div class="refs" id="refs"></div>
+</section>
+
+</div></div>
+
+<div id="prog"></div>
+<div id="hint">← → navegar · O visão geral · P modo apresentador · F tela cheia</div>
+<div id="count"></div>
+<div id="ui">
+  <button id="bp" aria-label="Anterior">←</button>
+  <button id="bo" aria-label="Visão geral" title="Visão geral (O)">◎</button>
+  <button id="bpres" aria-label="Modo apresentador" title="Modo apresentador (P)">P</button>
+  <button id="bf" aria-label="Tela cheia" title="Tela cheia (F)">⤢</button>
+  <button id="bn" aria-label="Próximo">→</button>
+</div>
+<div id="pp" aria-live="polite">
+  <div><div id="tm">10:00</div><div class="tb"><button id="ts">Iniciar</button><button id="tr">Zerar</button></div></div>
+  <div><div class="who" id="who"></div><div class="nt" id="nt"></div></div>
+  <div class="nx">Próximo quadro<b id="nx"></b></div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const world=$('world'),stage=$('stage'),sky=$('sky');
+/* referências */
+const R=[
+"ABREU, Fernanda Ferreira de; ALVES, Daniele de Castro. Branded content: entretenimento e engajamento na era do vídeo sob demanda. <b>Revista GEMInIS</b>, São Carlos, v. 8, n. 2, p. 48-68, 2017.",
+"ASMUSSEN, B. et al. <b>Defining branded content for the digital age</b>. BCMA, Oxford Brookes University e Ipsos MORI, 2016. Apud ABREU; ALVES, 2017.",
+"AUGUSTO, Otavio. Importação de relógios cresce 41,9% e Suíça lidera mercado brasileiro. <b>O Hoje</b>, Goiânia, 21 out. 2026. Disponível em: ohoje.com. Acesso em: 29 nov. 2026.",
+"COMO as novas gerações estão reescrevendo as regras da alta relojoaria. <b>Forbes Brasil</b>, set. 2026. Disponível em: forbes.com.br. Acesso em: 29 nov. 2026.",
+"FEDERATION OF THE SWISS WATCH INDUSTRY (FH). <b>Swiss watch exports in the first half of 2026</b>. 21 jul. 2026. Disponível em: fhs.swiss. Acesso em: 29 nov. 2026.",
+"FORMULA 1. <b>TAG Heuer returns to Formula 1 as Official Timekeeper from 2025 season</b>. 6 jan. 2025. Disponível em: formula1.com. Acesso em: 29 nov. 2026.",
+"GETRESPONSE. <b>Benchmark de email marketing</b>. Disponível em: getresponse.com. Acesso em: 29 nov. 2026.",
+"KELLER, Kevin Lane. Conceptualizing, measuring, and managing customer-based brand equity. <b>Journal of Marketing</b>, v. 57, n. 1, p. 1-22, 1993.",
+"KLINKE, Angela. TAG Heuer ganha pista no Brasil com franquia e “porschemaníacos”. <b>NeoFeed</b>, São Paulo. Disponível em: neofeed.com.br. Acesso em: 29 nov. 2026.",
+"MÁQUINA DO ESPORTE. Fórmula 1 alcança 53 milhões de pessoas no retorno à Globo. Disponível em: maquinadoesporte.com.br. Acesso em: 29 nov. 2026.",
+"METRICOOL. <b>YouTube Study 2026</b>. Disponível em: metricool.com. Acesso em: 29 nov. 2026.",
+"PIXABILITY. Dados do 2º trim. de 2026, apud EMARKETER. Viewers engage most with 1- to 3-minute YouTube videos. Disponível em: emarketer.com. Acesso em: 29 nov. 2026.",
+"MEIO &amp; MENSAGEM. Alta no CPM do Meta força marcas a rever estratégia e redistribuir investimentos. 2026. Disponível em: meioemensagem.com.br. Acesso em: 29 nov. 2026.",
+"RD STATION. <b>Inbound Marketing: guia definitivo</b>. Disponível em: rdstation.com. Acesso em: 29 nov. 2026.",
+"SOCIALINSIDER. <b>Instagram organic benchmarks 2026</b>. Disponível em: socialinsider.io. Acesso em: 29 nov. 2026.",
+"TAG HEUER. <b>History</b>. Disponível em: tagheuer.com. Acesso em: 29 nov. 2026.",
+"TAG HEUER. <b>A history written in seconds</b>. TAG Heuer Magazine, 5 ago. 2025. Disponível em: magazine.tagheuer.com. Acesso em: 29 nov. 2026.",
+"TRAFIUS. <b>CPM médio no Facebook e Meta Ads Brasil 2026</b>. 18 abr. 2026. Disponível em: trafius.com.br. Acesso em: 29 nov. 2026.",
+"TRAFIUS. <b>Quanto custa anunciar no Facebook e Instagram</b>. 2026. Disponível em: trafius.com.br. Acesso em: 29 nov. 2026.",
+"V4 COMPANY. <b>Youtube Ads: tudo que você precisa saber</b>. 24 jun. 2026. Disponível em: v4company.com. Acesso em: 29 nov. 2026.",
+"VALENTE, Pedro. Menos hype: o que esperar do mercado de relógios em 2026. <b>Exame</b>, 25 jun. 2026. Disponível em: exame.com. Acesso em: 29 nov. 2026.",
+"vidIQ. <b>YouTube audience retention</b>. 29 jun. 2026. Disponível em: vidiq.com. Acesso em: 29 nov. 2026."];
+$('refs').innerHTML=R.map(r=>`<p>${r}</p>`).join('');
+/* cronograma */
+const G=[["Pré-produção",1,2,0],["Episódios",3,6,1],["Mídia paga",3,6,0],["Newsletter",4,8,0],["Análise",8,8,1]];
+let g='<span></span>'+Array.from({length:8},(_,i)=>`<span class="h">S${i+1}</span>`).join('');
+G.forEach(([l,a,b,r])=>{g+=`<span class="l">${l}</span>`;for(let w=1;w<=8;w++)g+=w>=a&&w<=b?`<span class="b${r?' r':''}"></span>`:'<span></span>'});
+$('gantt').innerHTML=g;
+/* relógio da capa */
+let bz='',dt='';
+for(let i=0;i<60;i++){const a=i*6*Math.PI/180;const big=i%5===0;
+ bz+=`<line x1="${220+150*Math.sin(a)}" y1="${280-150*Math.cos(a)}" x2="${220+(big?162:158)*Math.sin(a)}" y2="${280-(big?162:158)*Math.cos(a)}" stroke="#fff" stroke-opacity="${big?1:.5}" stroke-width="${big?2.4:1}"/>`;
+ dt+=`<line x1="${220+(big?116:122)*Math.sin(a)}" y1="${280-(big?116:122)*Math.cos(a)}" x2="${220+128*Math.sin(a)}" y2="${280-128*Math.cos(a)}" stroke="#fff" stroke-opacity="${big?.95:.4}" stroke-width="${big?3:1}"/>`;}
+$('bez').innerHTML=bz;$('dt').innerHTML=dt;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const t0=performance.now();let ticking=false,lastSec=-1;
+function tick(){if(cur!==0||anim){ticking=false;return}const t=(performance.now()-t0)/1000;
+ const sc=Math.floor(t)%60;if(sc!==lastSec){$('sec').setAttribute('transform',`rotate(${sc*6} 220 280)`);lastSec=sc}
+ $('cent').setAttribute('transform',`rotate(${((t*100)%100)*3.6} 220 344)`);requestAnimationFrame(tick)}
+function startTick(){if(!ticking&&!reduce){ticking=true;requestAnimationFrame(tick)}}
+/* quadros */
+const frames=[...document.querySelectorAll('.frame')];
+frames.forEach(f=>{const x=+f.dataset.x,y=+f.dataset.y,s=+f.dataset.s,r=+f.dataset.r;
+ f.style.left=(x-800)+'px';f.style.top=(y-450)+'px';f.style.transform=`rotate(${r}deg) scale(${s})`;});
+/* pista */
+const pts=frames.map(f=>[+f.dataset.x,+f.dataset.y]);
+let minx=Math.min(...pts.map(p=>p[0]))-1800,miny=Math.min(...pts.map(p=>p[1]))-1200,maxx=Math.max(...pts.map(p=>p[0]))+1800,maxy=Math.max(...pts.map(p=>p[1]))+1200;
+const trk=$('track');trk.style.left=minx+'px';trk.style.top=miny+'px';trk.setAttribute('width',maxx-minx);trk.setAttribute('height',maxy-miny);
+trk.setAttribute('viewBox',`${minx} ${miny} ${maxx-minx} ${maxy-miny}`);
+const n=pts.length;let d=`M${pts[0][0]} ${pts[0][1]}`;
+for(let i=0;i<n;i++){const p0=pts[(i-1+n)%n],p1=pts[i],p2=pts[(i+1)%n],p3=pts[(i+2)%n];
+ d+=` C${p1[0]+(p2[0]-p0[0])/6} ${p1[1]+(p2[1]-p0[1])/6} ${p2[0]-(p3[0]-p1[0])/6} ${p2[1]-(p3[1]-p1[1])/6} ${p2[0]} ${p2[1]}`;}
+trk.innerHTML=`<path d="${d}" fill="none" stroke="#0E1A45" stroke-width="150" stroke-linejoin="round" opacity=".85"/><path d="${d}" fill="none" stroke="#2F63E0" stroke-width="5" opacity=".6"/>`;
+/* paradas */
+const S=[
+ {f:'f1',t:'Capa',who:'Pessoa 1 · ~20 s',n:'Apresentar o grupo e o tema. “O tempo de quem desafia limites” é uma proposta de branded content integrada a inbound marketing para a TAG Heuer.'},
+ {f:'f2',t:'Briefing',who:'Pessoa 1 · ~1 min 10 s',n:'Marca suíça fundada por Edouard Heuer em 1860, em Saint-Imier, hoje no grupo LVMH. Une relojoaria, engenharia, cronometragem esportiva e automobilismo. Valores: precisão, inovação, excelência, desempenho e tradição. Coleções: Carrera, Monaco, Aquaracer, Formula 1 e Connected. Slogan histórico: Don’t Crack Under Pressure.'},
+ {f:'f3',t:'Contexto',who:'Pessoa 2 · ~1 min 40 s',n:'Exportações suíças: CHF 12,8 bi no 1º semestre de 2026, −0,7% em valor, mas volume +2,3%. Mais peças, valor médio menor: o desafio é sustentar o valor percebido. No Brasil, importações de US$ 103,7 mi (jan.–ago.), +41,9%; a Suíça tem 56,4%. Ressalva: são valores, não unidades. Usados de luxo: US$ 10,5 bi (+37,2%), onde a marca não controla a narrativa. A TAG Heuer triplicou as vendas no Brasil entre 2019 e 2022; tíquete médio perto de R$ 20 mil.'},
+ {f:'f4',t:'Justificativa',who:'Pessoa 3 · ~1 min 40 s',n:'A marca tem uma história real nas pistas: 1/100 s em 1916, 1/1000 s em 1971, volta à F1 em 2025. Segundo a F1, 75,8 mi de brasileiros acompanham a categoria; 44% são mulheres e 41% têm menos de 35 anos. A temporada 2026 alcançou 52,8 mi (Ibope), contra 39,3 mi em 2025. Vídeos de 1 a 3 min têm 2,2% de engajamento, contra 0,3%. Sem inbound, o conteúdo seria peça isolada e sem medição.'},
+ {f:'f5',t:'Objetivos e mensuração',who:'Pessoa 4 · ~1 min 40 s',n:'Uma métrica orgânica e uma paga em cada etapa do funil. Alcance: CPM até R$ 20. Vídeos: engajamento de 2,2% e CPV até R$ 0,30. Tráfego: CPC até R$ 2,50 e sessões no Google Analytics. Conversão: CPL até R$ 40. Newsletter: CTR acima de 5,48%. Posicionamento: pesquisa antes e depois (Keller). CPA e ROI ficam de fora porque a campanha não vende direto.'},
+ {f:'f6',t:'Ação: a série',who:'Pessoa 5 · ~45 s',n:'Conceito: conectar precisão, dedicação e superação à trajetória da marca no automobilismo. Quatro episódios de 1 a 3 minutos. Próximo clique dá zoom no teaser.'},
+ {el:'vid',t:'Teaser do Ep. 1',who:'Pessoa 5 · ~50 s',n:'Zoom no teaser. Clicar no play; o vídeo tem 50 s. Ao avançar, ele pausa sozinho.'},
+ {f:'f7',t:'Ação: as peças',who:'Pessoa 5 · ~50 s (inclui os 2 zooms)',n:'Visão das peças: carrossel no Instagram, página especial no site, Stories e newsletter. Próximos cliques dão zoom no celular e no navegador.'},
+ {el:'phone',t:'Carrossel no celular',who:'Pessoa 5',n:'Carrossel “A ciência da precisão”, apoio ao Ep. 3: 1916, 1963, 1971 e 2025. Passar os slides com as setas do próprio carrossel.'},
+ {el:'browser',t:'Página especial',who:'Pessoa 5',n:'Página especial: episódios, linha do tempo, artigos, quiz e newsletter com consentimento LGPD. Dá para rolar dentro do navegador. '},
+ {f:'f7b',t:'Ação: mídia paga',who:'Pessoa 6 · ~40 s',n:'Verba de R$ 20 mil em 4 semanas, junto com os episódios. R$ 8 mil no YouTube (CPV de R$ 0,10 a 0,30, 26 a 80 mil visualizações), R$ 8 mil em Reels e Stories (CPM de R$ 8 a 20, 400 mil a 1 milhão de impressões) e R$ 4 mil no anúncio da newsletter (CPL de R$ 5 a 40, 100 a 800 inscrições). Remarketing: quem viu metade de um episódio recebe o anúncio da newsletter. Custos são estimativas de mercado; a Meta ficou 12,15% mais cara em 2026.'},
+ {f:'f8',t:'Jornada de inbound',who:'Pessoa 6 · ~1 min',n:'Atração (série, Reels, carrossel) → conversão (página e formulário) → relacionamento (newsletter) → encantamento (quiz e compartilhamento). “Vender” virou encantamento porque a campanha é institucional. Análise é transversal. Cronograma de 8 semanas. Cuidados: licenciamento de Senna e das imagens, LGPD.'},
+ {f:'f9',t:'Referências',who:'Pessoa 6 · ~20 s',n:'Fechamento: a proposta usa a história mais forte da marca, o tempo e a F1, como conteúdo útil, e mede cada etapa. Resultado esperado: mais reconhecimento e um público que conheça a marca antes de comprá-la.'},
+ {ov:1,t:'Visão geral',who:'Encerramento',n:'Visão geral da pista. Agradecer e abrir para perguntas.'}];
+let VW=innerWidth,VH=innerHeight;
+function camFor(s){
+ const prev=world.style.transform;world.style.transform='none';
+ const o=world.getBoundingClientRect();let c;
+ if(s.ov){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;frames.forEach(f=>{const x=+f.dataset.x,y=+f.dataset.y,q=+f.dataset.s;x0=Math.min(x0,x-820*q);x1=Math.max(x1,x+820*q);y0=Math.min(y0,y-470*q);y1=Math.max(y1,y+470*q)});c={x:(x0+x1)/2,y:(y0+y1)/2,w:x1-x0,h:y1-y0,r:0}}
+ else{const el=$(s.f||s.el),f=s.f?el:el.closest('.frame'),b=el.getBoundingClientRect(),sc=+f.dataset.s;
+  c={x:(b.left+b.right)/2-o.left,y:(b.top+b.bottom)/2-o.top,w:(s.f?1600:el.offsetWidth)*sc,h:(s.f?900:el.offsetHeight)*sc,r:+f.dataset.r}}
+ world.style.transform=prev;
+ const pad=s.el?1.12:1.04;c.k=Math.min(VW/(c.w*pad),VH/(c.h*pad));return c}
+let cams=S.map(camFor),cur=0,cam={...cams[0]},anim=null;
+const tf=c=>`translate(${VW/2}px,${VH/2}px) scale(${c.k}) rotate(${-c.r}deg) translate(${-c.x}px,${-c.y}px)`;
+function apply(c){world.style.transform=tf(c)}
+let path=null,pStart=0,pDur=0;
+function camAt(t){if(!path)return cam;const f=Math.min(1,Math.max(0,t))*(path.length-1),a=Math.floor(f),b=Math.min(path.length-1,a+1),e=f-a,A=path[a],B=path[b];
+ return{x:A.x+(B.x-A.x)*e,y:A.y+(B.y-A.y)*e,r:A.r+(B.r-A.r)*e,k:Math.exp(Math.log(A.k)+(Math.log(B.k)-Math.log(A.k))*e)}}
+function go(i,instant){i=Math.max(0,Math.min(S.length-1,i));if(S[i].el!=='vid'&&S[i].f!=='f6')stopVid();
+ if(anim){cam=camAt((performance.now()-pStart)/pDur);anim.cancel();anim=null;apply(cam)}
+ const fromI=cur,from={...cam},to=cams[i];cur=i;ui();loadFrames(i);
+ if(instant||reduce){cam={...to};apply(cam);unfocus();arrived();return}
+ const dist=Math.hypot(to.x-from.x,to.y-from.y),la=Math.log(from.k),lb=Math.log(to.k);
+ const lm=Math.max(Math.min(la,lb)-Math.log(2.5),Math.min(la,lb,Math.log(Math.min(VW,VH)/(dist+1800)))),lc=2*lm-(la+lb)/2;
+ const N=30;path=[];
+ for(let n=0;n<=N;n++){const t=n/N,e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  const lk=(1-e)*(1-e)*la+2*e*(1-e)*lc+e*e*lb;
+  path.push({x:from.x+(to.x-from.x)*e,y:from.y+(to.y-from.y)*e,r:from.r+(to.r-from.r)*e,k:Math.exp(Math.min(lk,Math.max(la,lb)))})}
+ pDur=Math.min(1400,800+dist*.1);pStart=performance.now();cam={...to};
+ focus(fromI,i);anim=world.animate(path.map(c=>({transform:tf(c)})),{duration:pDur,easing:'linear'});
+ apply(to);
+ anim.onfinish=()=>{anim=null;unfocus();arrived()}}
+/* céu */
+const ctx=sky.getContext('2d');let stars=[];
+function seed(){const dpr=devicePixelRatio||1;sky.width=VW*dpr;sky.height=VH*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+ stars=Array.from({length:Math.round(VW*VH/2600)},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.3+.2,a:Math.random()*.7+.2}));
+ skyGrad=ctx.createRadialGradient(VW*.7,VH*.25,0,VW*.6,VH*.4,Math.max(VW,VH));skyGrad.addColorStop(0,'#10215a');skyGrad.addColorStop(.6,'#050A1F');skyGrad.addColorStop(1,'#03060f');buildTile()}
+let tile=null;
+function buildTile(){tile=document.createElement('canvas');tile.width=VW;tile.height=VH;const t=tile.getContext('2d');t.fillStyle='#fff';
+ for(const s of stars){t.globalAlpha=s.a;t.beginPath();t.arc(s.x*VW,s.y*VH,s.r,0,7);t.fill()}}
+function drawSky(){ctx.fillStyle=skyGrad;ctx.fillRect(0,0,VW,VH);ctx.drawImage(tile,0,0)}
+let skyGrad;
+const frameOf=s=>s.ov?null:(s.f?$(s.f):$(s.el).closest('.frame'));
+function focus(a,b){if(S[a].ov||S[b].ov)return;const keep=[frameOf(S[a]),frameOf(S[b])];
+ frames.forEach(f=>{f.style.visibility=keep.includes(f)?'':'hidden'})}
+function unfocus(){frames.forEach(f=>f.style.visibility='')}
+function arrived(){if(cur===0)startTick()}
+function loadFrames(i){const near=S.slice(Math.max(0,i-1),i+2).some(s=>s.f==='f7'||s.el);
+ if(near)document.querySelectorAll('iframe[data-src]').forEach(f=>{f.srcdoc=f.dataset.src;f.removeAttribute('data-src')})}
+/* UI */
+function ui(){$('prog').style.width=(cur/(S.length-1)*100)+'%';$('count').textContent=`${cur+1} / ${S.length} · ${S[cur].t}`;
+ $('who').textContent=S[cur].who;$('nt').textContent=S[cur].n;$('nx').textContent=S[cur+1]?S[cur+1].t:'Fim'}
+const next=()=>go(cur+1),prev=()=>go(cur-1);
+function key(k){if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(k))next();
+ else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k))prev();
+ else if(k==='Home')go(0);else if(k==='End')go(S.length-1);
+ else if(k==='o'||k==='O')go(cur===S.length-1?0:S.length-1);
+ else if(k==='p'||k==='P')$('pp').classList.toggle('on');
+ else if(k==='f'||k==='F')fs();}
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input'))return;if([' ','ArrowDown','ArrowUp','PageDown','PageUp'].includes(e.key))e.preventDefault();key(e.key)});
+addEventListener('message',e=>{if(e.data&&e.data.deckKey)key(e.data.deckKey)});
+function fs(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(_){}}
+$('bn').onclick=next;$('bp').onclick=prev;$('bo').onclick=()=>key('o');$('bpres').onclick=()=>key('p');$('bf').onclick=fs;
+stage.addEventListener('click',e=>{if(e.target.closest('a,button,input,label,iframe,.nointer'))return;
+ const f=e.target.closest('.frame');if(f){const i=S.findIndex(s=>s.f===f.id);const onCur=S[cur].f===f.id||(S[cur].el&&$(S[cur].el).closest('.frame')===f);
+  if(i>=0&&!onCur){go(i);return}}next()});
+let tx=null,ty=null;stage.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+stage.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;
+ if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){dx<0?next():prev();e.preventDefault()}},{passive:false});
+/* vídeo do teaser */
+/* vídeo: pausa ao sair do quadro */
+function stopVid(){const v=$('tv');if(v&&!v.paused)v.pause()}
+/* cronômetro */
+let left=600,run=false,last=0;
+function fmt(s){const a=Math.abs(s);return (s<0?'−':'')+String(Math.floor(a/60)).padStart(2,'0')+':'+String(Math.floor(a%60)).padStart(2,'0')}
+function tickT(now){if(!run)return;left-=(now-last)/1000;last=now;$('tm').textContent=fmt(Math.ceil(left));$('tm').classList.toggle('late',left<0);requestAnimationFrame(tickT)}
+$('ts').onclick=()=>{run=!run;$('ts').textContent=run?'Pausar':'Continuar';if(run){last=performance.now();requestAnimationFrame(tickT)}};
+$('tr').onclick=()=>{left=600;$('tm').textContent='10:00';$('tm').classList.remove('late')};
+/* início */
+addEventListener('resize',()=>{VW=innerWidth;VH=innerHeight;seed();drawSky();if(anim){anim.cancel();anim=null}cams=S.map(camFor);cam={...cams[cur]};apply(cam)});
+seed();drawSky();ui();apply(cam);startTick();
+document.fonts&&document.fonts.ready.then(()=>{cams=S.map(camFor);cam={...cams[cur]};apply(cam)});
+setTimeout(()=>{$('hint').style.opacity=0},5000);
+}
+</script>
+</body>
+</html>
