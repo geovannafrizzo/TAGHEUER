@@ -119,6 +119,7 @@ td:first-child{font-weight:700;color:#fff;white-space:nowrap}
 /* UI */
 #vo{position:fixed;inset:0;z-index:9;background:rgba(3,6,20,.94);display:none;align-items:center;justify-content:center}#vo.on{display:flex}
 #vo video{height:min(90vh,160vw);aspect-ratio:9/16;max-width:94vw;background:#000;border-radius:18px}
+#vo .verr{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);max-width:90vw;background:#E4152B;color:#fff;padding:12px 18px;border-radius:12px;font:600 16px Inter,sans-serif;text-align:center}
 #vo button{position:absolute;top:16px;right:16px;width:46px;height:46px;border-radius:50%;border:1.5px solid #ffffff44;background:#050A1F;color:#fff;font:700 22px Inter,sans-serif;cursor:pointer}
 #prog{position:fixed;left:0;top:0;height:5px;background:var(--red);width:0;transition:width .6s;z-index:5}
 #ui{position:fixed;right:16px;bottom:16px;display:flex;gap:8px;z-index:6}
@@ -833,7 +834,9 @@ stage.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouc
 /* vídeo: abre numa camada própria, fora do zoom */
 const vo=$('vo');
 function openVid(){if(vo.classList.contains('on'))return;vo.innerHTML='<video src="teaser.mp4" poster="teaser_capa.jpg" controls playsinline autoplay></video><button id="vx" aria-label="Fechar vídeo">×</button>';
- vo.classList.add('on');const v=vo.querySelector('video');const p=v.play();if(p&&p.catch)p.catch(()=>{});
+ vo.classList.add('on');const v=vo.querySelector('video');
+ v.addEventListener('error',()=>{const m=document.createElement('div');m.className='verr';m.textContent='O vídeo não carregou: confira se o arquivo teaser.mp4 está na mesma pasta do index.html no repositório (mesmo nome, tudo minúsculo).';vo.appendChild(m)});
+ const p=v.play();if(p&&p.catch)p.catch(()=>{});
  $('vx').onclick=e=>{e.stopPropagation();stopVid()}}
 function stopVid(){if(!vo.classList.contains('on'))return;const v=vo.querySelector('video');if(v){v.pause();v.removeAttribute('src');v.load()}vo.innerHTML='';vo.classList.remove('on')}
 $('vid').addEventListener('click',e=>{e.stopPropagation();const i=S.findIndex(x=>x.el==='vid');if(cur===i)openVid();else go(i)});
