@@ -117,6 +117,9 @@ td:first-child{font-weight:700;color:#fff;white-space:nowrap}
 .refs p{margin:0 0 9px;break-inside:avoid;overflow-wrap:anywhere}
 .refs b{color:#fff}
 /* UI */
+#vo{position:fixed;inset:0;z-index:9;background:rgba(3,6,20,.94);display:none;align-items:center;justify-content:center}#vo.on{display:flex}
+#vo video{height:min(90vh,160vw);aspect-ratio:9/16;max-width:94vw;background:#000;border-radius:18px}
+#vo button{position:absolute;top:16px;right:16px;width:46px;height:46px;border-radius:50%;border:1.5px solid #ffffff44;background:#050A1F;color:#fff;font:700 22px Inter,sans-serif;cursor:pointer}
 #prog{position:fixed;left:0;top:0;height:5px;background:var(--red);width:0;transition:width .6s;z-index:5}
 #ui{position:fixed;right:16px;bottom:16px;display:flex;gap:8px;z-index:6}
 #ui button,#pp button{width:46px;height:46px;border-radius:50%;border:1.5px solid #ffffff33;background:rgba(5,10,31,.9);color:#fff;font:700 17px Inter,sans-serif;cursor:pointer}
@@ -254,7 +257,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
       <div class="ep"><div class="n">4</div><div><h4>Novas gerações, novos limites</h4><p>Histórias de mulheres no automobilismo.</p></div></div>
     </div>
     <div class="vid nointer" id="vid">
-      <video id="tv" src="teaser.mp4" poster="teaser_capa.jpg" controls playsinline preload="metadata"></video>
+      <img src="teaser_capa.jpg" alt="Capa do teaser do Ep. 1" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+      <div class="pl" style="position:relative;z-index:1"></div>
     </div>
   </div>
   <div class="src">Peças da proposta, criadas pelo grupo. O uso do nome e da imagem de Ayrton Senna exige licenciamento com os detentores dos direitos.</div>
@@ -666,6 +670,7 @@ document.getElementById('nf').addEventListener('submit',e=>{e.preventDefault();c
 
 </div></div>
 
+<div id="vo"></div>
 <div id="prog"></div>
 <div id="hint">← → navegar · O visão geral · P modo apresentador · F tela cheia</div>
 <div id="count"></div>
@@ -749,7 +754,7 @@ const S=[
  {f:'f4',t:'Justificativa',who:'Pessoa 3 · ~1 min 40 s',n:'A marca tem uma história real nas pistas: 1/100 s em 1916, 1/1000 s em 1971, volta à F1 em 2025. Segundo a F1, 75,8 mi de brasileiros acompanham a categoria; 44% são mulheres e 41% têm menos de 35 anos. A temporada 2026 alcançou 52,8 mi (Ibope), contra 39,3 mi em 2025. Vídeos de 1 a 3 min têm 2,2% de engajamento, contra 0,3%. Sem inbound, o conteúdo seria peça isolada e sem medição.'},
  {f:'f5',t:'Objetivos e mensuração',who:'Pessoa 4 · ~1 min 40 s',n:'Uma métrica orgânica e uma paga em cada etapa do funil. Alcance: CPM até R$ 20. Vídeos: engajamento de 2,2% e CPV até R$ 0,30. Tráfego: CPC até R$ 2,50 e sessões no Google Analytics. Conversão: CPL até R$ 40. Newsletter: CTR acima de 5,48%. Posicionamento: pesquisa antes e depois (Keller). CPA e ROI ficam de fora porque a campanha não vende direto.'},
  {f:'f6',t:'Ação: a série',who:'Pessoa 5 · ~45 s',n:'Conceito: conectar precisão, dedicação e superação à trajetória da marca no automobilismo. Quatro episódios de 1 a 3 minutos. Próximo clique dá zoom no teaser.'},
- {el:'vid',t:'Teaser do Ep. 1',who:'Pessoa 5 · ~50 s',n:'Zoom no teaser. Clicar no play; o vídeo tem 50 s. Ao avançar, ele pausa sozinho.'},
+ {el:'vid',t:'Teaser do Ep. 1',who:'Pessoa 5 · ~50 s',n:'O teaser abre em tela grande e já começa a tocar (50 s). Espaço pausa, Esc fecha, → fecha e segue.'},
  {f:'f7',t:'Ação: as peças',who:'Pessoa 5 · ~50 s (inclui os 2 zooms)',n:'Visão das peças: carrossel no Instagram, página especial no site, Stories e newsletter. Próximos cliques dão zoom no celular e no navegador.'},
  {el:'phone',t:'Carrossel no celular',who:'Pessoa 5',n:'Carrossel “A ciência da precisão”, apoio ao Ep. 3: 1916, 1963, 1971 e 2025. Passar os slides com as setas do próprio carrossel.'},
  {el:'browser',t:'Página especial',who:'Pessoa 5',n:'Página especial: episódios, linha do tempo, artigos, quiz e newsletter com consentimento LGPD. Dá para rolar dentro do navegador. '},
@@ -759,6 +764,7 @@ const S=[
  {ov:1,t:'Visão geral',who:'Encerramento',n:'Visão geral da pista. Agradecer e abrir para perguntas.'}];
 let VW=innerWidth,VH=innerHeight;
 function camFor(s){
+ if(s.el==='vid')return camFor(S.find(x=>x.f==='f6'));
  const prev=world.style.transform;world.style.transform='none';
  const o=world.getBoundingClientRect();let c;
  if(s.ov){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;frames.forEach(f=>{const x=+f.dataset.x,y=+f.dataset.y,q=+f.dataset.s;x0=Math.min(x0,x-820*q);x1=Math.max(x1,x+820*q);y0=Math.min(y0,y-470*q);y1=Math.max(y1,y+470*q)});c={x:(x0+x1)/2,y:(y0+y1)/2,w:x1-x0,h:y1-y0,r:0}}
@@ -772,7 +778,7 @@ function apply(c){world.style.transform=tf(c)}
 let path=null,pStart=0,pDur=0;
 function camAt(t){if(!path)return cam;const f=Math.min(1,Math.max(0,t))*(path.length-1),a=Math.floor(f),b=Math.min(path.length-1,a+1),e=f-a,A=path[a],B=path[b];
  return{x:A.x+(B.x-A.x)*e,y:A.y+(B.y-A.y)*e,r:A.r+(B.r-A.r)*e,k:Math.exp(Math.log(A.k)+(Math.log(B.k)-Math.log(A.k))*e)}}
-function go(i,instant){i=Math.max(0,Math.min(S.length-1,i));if(S[i].el!=='vid'&&S[i].f!=='f6')stopVid();
+function go(i,instant){i=Math.max(0,Math.min(S.length-1,i));if(S[i].el!=='vid')stopVid();
  if(anim){cam=camAt((performance.now()-pStart)/pDur);anim.cancel();anim=null;apply(cam)}
  const fromI=cur,from={...cam},to=cams[i];cur=i;ui();loadFrames(i);
  if(instant||reduce){cam={...to};apply(cam);unfocus();arrived();return}
@@ -800,14 +806,14 @@ const frameOf=s=>s.ov?null:(s.f?$(s.f):$(s.el).closest('.frame'));
 function focus(a,b){if(S[a].ov||S[b].ov)return;const keep=[frameOf(S[a]),frameOf(S[b])];
  frames.forEach(f=>{f.style.visibility=keep.includes(f)?'':'hidden'})}
 function unfocus(){frames.forEach(f=>f.style.visibility='')}
-function arrived(){if(cur===0)startTick()}
-function loadFrames(i){const near=S.slice(Math.max(0,i-1),i+2).some(s=>s.f==='f7'||s.el);
+function arrived(){if(cur===0)startTick();if(S[cur].el==='vid')openVid()}
+function loadFrames(i){const near=S.slice(Math.max(0,i-1),i+2).some(s=>s.f==='f7'||(s.el&&s.el!=='vid'));
  if(near)document.querySelectorAll('iframe[data-src]').forEach(f=>{f.srcdoc=f.dataset.src;f.removeAttribute('data-src')})}
 /* UI */
 function ui(){$('prog').style.width=(cur/(S.length-1)*100)+'%';$('count').textContent=`${cur+1} / ${S.length} · ${S[cur].t}`;
  $('who').textContent=S[cur].who;$('nt').textContent=S[cur].n;$('nx').textContent=S[cur+1]?S[cur+1].t:'Fim'}
 const next=()=>go(cur+1),prev=()=>go(cur-1);
-function key(k){if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(k))next();
+function key(k){if(vo.classList.contains('on')){if(k===' '){const v=vo.querySelector('video');if(v)v.paused?v.play():v.pause();return}if(k==='Escape'){stopVid();return}}if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(k))next();
  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k))prev();
  else if(k==='Home')go(0);else if(k==='End')go(S.length-1);
  else if(k==='o'||k==='O')go(cur===S.length-1?0:S.length-1);
@@ -824,8 +830,13 @@ let tx=null,ty=null;stage.addEventListener('touchstart',e=>{tx=e.touches[0].clie
 stage.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;
  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){dx<0?next():prev();e.preventDefault()}},{passive:false});
 /* vídeo do teaser */
-/* vídeo: pausa ao sair do quadro */
-function stopVid(){const v=$('tv');if(v&&!v.paused)v.pause()}
+/* vídeo: abre numa camada própria, fora do zoom */
+const vo=$('vo');
+function openVid(){if(vo.classList.contains('on'))return;vo.innerHTML='<video src="teaser.mp4" poster="teaser_capa.jpg" controls playsinline autoplay></video><button id="vx" aria-label="Fechar vídeo">×</button>';
+ vo.classList.add('on');const v=vo.querySelector('video');const p=v.play();if(p&&p.catch)p.catch(()=>{});
+ $('vx').onclick=e=>{e.stopPropagation();stopVid()}}
+function stopVid(){if(!vo.classList.contains('on'))return;const v=vo.querySelector('video');if(v){v.pause();v.removeAttribute('src');v.load()}vo.innerHTML='';vo.classList.remove('on')}
+$('vid').addEventListener('click',e=>{e.stopPropagation();const i=S.findIndex(x=>x.el==='vid');if(cur===i)openVid();else go(i)});
 /* cronômetro */
 let left=600,run=false,last=0;
 function fmt(s){const a=Math.abs(s);return (s<0?'−':'')+String(Math.floor(a/60)).padStart(2,'0')+':'+String(Math.floor(a%60)).padStart(2,'0')}
